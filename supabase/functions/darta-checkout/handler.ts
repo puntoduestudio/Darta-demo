@@ -15,7 +15,7 @@ export const ORDER_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ORDER_NO_LENGTH = 7;
 
 const PER_IP = { max: 10, windowS: 600 };   // checkouts per visitor per 10 minutes
-const ALL_VISITORS = { max: 200, windowS: 3600 };   // checkouts per hour for the whole shop
+const ALL_VISITORS = { max: 2000, windowS: 3600 };  // checkouts per hour for the whole shop: high, so a few machines cannot fill it and lock real customers out
 
 export interface CheckoutDeps {
   env: (key: string) => string | undefined;

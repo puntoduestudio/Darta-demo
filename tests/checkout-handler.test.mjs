@@ -197,7 +197,7 @@ test('a visitor is limited per IP and the whole shop is limited per hour; refuse
   assert.match(d.hits[0].bucket, /^checkout:[0-9a-f]{16}$/); // a hash, never the address
   assert.ok(!JSON.stringify(d.hits).includes('203.0.113.9'));
   assert.deepEqual([d.hits[0].windowS, d.hits[0].max], [600, 10]);
-  assert.deepEqual([d.hits[1].bucket, d.hits[1].windowS, d.hits[1].max], ['checkout:all', 3600, 200]);
+  assert.deepEqual([d.hits[1].bucket, d.hits[1].windowS, d.hits[1].max], ['checkout:all', 3600, 2000]);
 });
 
 test('refused visitors get 429 and Stripe is never called', async () => {
