@@ -36,7 +36,14 @@ Deno.serve((req) =>
     env: (k) => Deno.env.get(k),
     nowSeconds: () => Math.floor(Date.now() / 1000),
     stripe: (key, method, path) => stripeFetch(key, method, path),
-    saveOrder: async (order) => must((await db.from(TABLE).upsert(order, { onConflict: 'stripe_session_id' })).error),
+    // A new session is inserted. A known one only moves up from pending to paid: a redelivered event must never turn a row the
+    // salon marked refunded (or one that failed) back into an order to fulfil.
+    saveOrder: async (order) => {
+      must((await db.from(TABLE).upsert(order, { onConflict: 'stripe_session_id', ignoreDuplicates: true })).error);
+      if (order.status === 'paid') {
+        must((await db.from(TABLE).update(order).eq('stripe_session_id', order.stripe_session_id).eq('status', 'pending')).error);
+      }
+    },
     markFailed: async (id) => must((await db.from(TABLE).update({ status: 'failed' }).eq('stripe_session_id', id).neq('status', 'paid')).error),
     claimNotification: async (orderNo) => {
       const { data, error } = await db.from(TABLE).update({ notified_at: new Date().toISOString() })
