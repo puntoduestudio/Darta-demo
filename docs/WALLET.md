@@ -1,5 +1,7 @@
 # Darta Card in Apple Wallet and Google Wallet
 
+> **Switched off (6 Dec 2026).** The Darta Card was taken off the site, so the `darta-wallet` function answers 410 to everything unless the Supabase secret `DARTA_WALLET_ON` is `1`. Before switching it on again: allow one card per checkout session (a unique `session_id` column on `darta_cards`) and check that the subscription is still active, otherwise one paid month mints cards forever.
+
 The **Darta Card** comes with a membership (Darta Essential or Darta Premium). The wallet button is built and switched off until a wallet account exists. Until then it shows the demo message, so the live site never breaks.
 
 ## What the customer gets

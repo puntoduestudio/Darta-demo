@@ -33,7 +33,7 @@ const MEMBER = {
 };
 function deps(over = {}) {
   const log = { inserted: [], hits: [], assets: [] };
-  const env = { SITE_URL: SITE, SUPABASE_URL: SUPA, STRIPE_READ_KEY: 'rk_test_1', ...(over.env ?? {}) };
+  const env = { SITE_URL: SITE, SUPABASE_URL: SUPA, STRIPE_READ_KEY: 'rk_test_1', DARTA_WALLET_ON: '1', ...(over.env ?? {}) };
   return {
     log,
     env: (k) => env[k],
@@ -160,4 +160,14 @@ test('a member card always starts at 0 stamps (only the salon stamps) and takes 
   assert.equal(d.log.stripe, `/v1/checkout/sessions/${SESSION}`);
   assert.equal(d.log.inserted[0].stamps, 0);
   assert.equal(d.log.inserted[0].name, 'Lorenzo Rossi');
+});
+
+test('switched off (no DARTA_WALLET_ON): every request is refused, nothing is read or written', async () => {
+  let touched = false;
+  const off = (env) => deps({ env: { ...env, DARTA_WALLET_ON: undefined }, insertCard: async () => { touched = true; return 'x'; }, getCard: async () => { touched = true; return null; } });
+  for (const req of [get(), get('/apple/00000000-0000-4000-8000-000000000000'), post(CARD)]) {
+    const res = await handleWallet(req, off({ ...appleEnv, ...googleEnv }));
+    assert.equal(res.status, 410);
+  }
+  assert.equal(touched, false);
 });

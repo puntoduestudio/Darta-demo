@@ -46,6 +46,9 @@ export async function handleWallet(req: Request, deps: WalletDeps): Promise<Resp
   const send = (status: number, body?: unknown) => reply(req, origins, METHODS, status, body);
 
   if (req.method === 'OPTIONS') return send(204);
+  // Off unless the salon switches it on: the Darta Card is no longer on the site, and until it is back nothing should mint passes.
+  // Before switching it on again: one card per checkout session and a check that the subscription is still active.
+  if (env('DARTA_WALLET_ON') !== '1') return send(410, { error: 'wallet_off' });
 
   if (req.method === 'GET') {
     const m = new URL(req.url).pathname.match(CARD_ID);
