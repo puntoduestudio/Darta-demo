@@ -7,7 +7,7 @@ import { StripeError } from '../supabase/functions/darta-checkout/stripe-api.ts'
 
 const catalog = JSON.parse(readFileSync(new URL('./fixtures/catalog.json', import.meta.url), 'utf8'));
 const SITE = 'https://shop.example';
-const ENV = { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_WEBHOOK_SECRET: 'whsec_123', SITE_URL: SITE };
+const ENV = { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_WEBHOOK_SECRET: 'whsec_123', SITE_URL: SITE, DARTA_PLANS_ON: '1' };
 
 function deps(over = {}) {
   const calls = [];
@@ -283,4 +283,14 @@ test('an unknown or malformed plan never reaches Stripe', async () => {
     assert.equal((await res.json()).error, error);
     assert.equal(d.calls.length, 0);
   }
+});
+
+test('memberships are refused until DARTA_PLANS_ON=1, and no Stripe call is made; carts still sell', async () => {
+  const off = { ...ENV, DARTA_PLANS_ON: undefined };
+  const d = deps({ env: off });
+  const res = await handleCheckout(post({ plan: 'premium' }), d);
+  assert.equal(res.status, 403);
+  assert.equal((await res.json()).error, 'plans_off');
+  assert.equal(d.calls.length, 0);
+  assert.equal((await handleCheckout(post(cart()), deps({ env: off }))).status, 200);
 });

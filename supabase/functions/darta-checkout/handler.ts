@@ -77,6 +77,8 @@ export async function handleCheckout(req: Request, deps: CheckoutDeps): Promise<
   try { body = JSON.parse(raw); } catch { return send(400, { error: 'bad_cart' }); }
 
   const isPlan = !!body && typeof body === 'object' && 'plan' in body;
+  // Memberships are shown as "coming soon": nobody can buy one, even by calling this function directly, until the salon sets DARTA_PLANS_ON=1.
+  if (isPlan && env('DARTA_PLANS_ON') !== '1') return send(403, { error: 'plans_off' });
   const parsed = isPlan ? parsePlan(body) : parseCart(body);
   if (!parsed.ok) return send(400, { error: parsed.error });
 
