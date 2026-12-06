@@ -28,6 +28,9 @@ Stripe  --redirect-->  /ordine?s=cs_...  -->  Edge Function darta-order  -->  th
    | `SITE_URL` | `https://darta-demo.netlify.app` (no trailing slash; later the client's own domain) |
    | `STRIPE_WEBHOOK_SECRET` | `whsec_...` from step 3. **Payments only switch on when this exists**, so a customer can never pay while the order goes unrecorded |
    | `STRIPE_READ_KEY` | optional second restricted key with *read* on Checkout Sessions only, used by the webhook and the thank-you page |
+   | `ALLOWED_ORIGINS` | optional, comma separated, when the shop answers on more than one address (today `https://dartabarberstudio.it,https://darta-demo.netlify.app`). Without it only `SITE_URL` may call the functions |
+
+   If the first paid test leaves `darta_orders` empty and the function logs say `permission denied for table darta_orders`, the project did not grant table rights to `service_role`: migration `20261202000000_darta_service_role_grants.sql` fixes it (hit on 2 Dec 2026), then resend the event from Stripe > Webhooks > Event deliveries.
 
    Never paste keys in chat, in the repo or in Netlify: only here. Secrets are shared by every function of the Supabase project, including other apps living there: for the live shop use a **dedicated Supabase project owned by the client** (the SQL in `supabase/migrations/` recreates everything, then redeploy the three functions).
 3. **Webhook.** Stripe Dashboard > Developers > Webhooks > Add endpoint:
