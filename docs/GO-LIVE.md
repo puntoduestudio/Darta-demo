@@ -10,7 +10,7 @@ The technical steps are in [`PAYMENTS.md`](PAYMENTS.md) step 6. This page says w
 |---|---|
 | Payment server (`darta-checkout`) | answers `{"live":false}`: test key set, webhook secret removed on 2 Dec on purpose |
 | Supabase secrets (checked 12 Dec) | `SITE_URL` = `https://dartabarberstudio.it` (its SHA256 in the Secrets page matches), `ALLOWED_ORIGINS` accepts dartabarberstudio.it and the old Netlify address and refuses others, `STRIPE_SECRET_KEY` = the 2 Dec test key. Missing: `STRIPE_WEBHOOK_SECRET` (so payments are off) and `RESEND_API_KEY` / `ORDER_NOTIFY_TO` (so no order email reaches the salon: Thomas sees orders only in the Stripe app) |
-| Stripe account `acct_1UhzvCQwG3fM0wqk` | test mode proven on 2 Dec (order DA-E2WDUEE). **Not checked:** whether live payments are activated (business details, ID, IBAN) |
+| Stripe account `acct_1UhzvCQwG3fM0wqk` | test mode proven on 2 Dec (order DA-E2WDUEE). **Live checked 12 Dec** (Settings > Account status): no open tasks, Payments and Payouts active (only Cartes Bancaires paused, a French card network). Payouts are **manual**: money stays in Stripe until Thomas pays it out, unless he switches to automatic. Payout speed accelerated (3 business days). Bank account not visible with Manuel's Developer role; "Payouts active" means Stripe has one |
 | Memberships and Darta Card | off on the server (`DARTA_PLANS_ON`, `DARTA_WALLET_ON` not set); they stay off |
 | Product markup for Google | valid in Search Console (price, shipping 3 EUR, free from 40, 14-day returns); `deliveryTime` missing |
 | Delivery times (Thomas, WhatsApp 9 Dec) | ships the same day; "max 2 giorni per Pescara". **Rest of Italy not given.** Sometimes delivers in person; Manuel agreed not to put that on the site |
@@ -18,7 +18,7 @@ The technical steps are in [`PAYMENTS.md`](PAYMENTS.md) step 6. This page says w
 ## Steps, in this order
 
 1. **Thomas: the OK to sell for real.** Also a yes on the product and service descriptions: the branch drops the notes that called them examples, so **do not push without this yes**.
-2. **Manuel, in Stripe (live mode, signed in yourself):** check the account says payments and payouts are active. If Stripe asks for documents or the IBAN, only Thomas can provide them.
+2. **Done 12 Dec:** payments and payouts are active. Thomas may want to switch payouts from manual to automatic (Settings > Bank accounts and currencies); Manuel's role cannot change it.
 3. **Manuel: live key.** Stripe > Developers > API keys > Create restricted key, name `darta-shop-checkout-live`, *write* on Checkout Sessions and Coupons, nothing else. Put it in Supabase (project `kemfyrbrlsbuberjqzje` > Edge Functions > Secrets) as `STRIPE_SECRET_KEY`, replacing the test key. Never in chat or in the repo.
 4. **Manuel: live webhook, but keep its secret for step 6.** Stripe (live mode) > Developers > Webhooks > Add endpoint, description `darta-shop-orders-live`, URL `https://kemfyrbrlsbuberjqzje.supabase.co/functions/v1/darta-stripe-webhook`, events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`. Keep the failing-webhook email alerts on. Do not paste the signing secret into Supabase yet: the moment it is there, the server takes real payments, and the live pages still say "Nessun pagamento reale".
 5. **Manuel: customer receipts.** Stripe > Settings > Customer emails > Successful payments: on (the thank-you page promises one).
