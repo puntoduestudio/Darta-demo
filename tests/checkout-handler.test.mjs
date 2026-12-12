@@ -7,14 +7,20 @@ import { StripeError } from '../supabase/functions/darta-checkout/stripe-api.ts'
 
 const catalog = JSON.parse(readFileSync(new URL('./fixtures/catalog.json', import.meta.url), 'utf8'));
 const SITE = 'https://shop.example';
-const ENV = { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_WEBHOOK_SECRET: 'whsec_123', SITE_URL: SITE, DARTA_PLANS_ON: '1' };
+const ENV = { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_WEBHOOK_SECRET: 'whsec_123', SITE_URL: SITE, DARTA_PLANS_ON: '1',
+  TURNSTILE_SECRET_KEY: 'ts_secret', TURNSTILE_SITE_KEY: '0x4AAAAsitekey' };
+const HUMAN = 'cf-turnstile-token-0123456789';
+const PASSED = { success: true, hostname: 'shop.example', action: 'checkout' };
 
 function deps(over = {}) {
   const calls = [];
   const hits = [];
+  const checks = [];
   return {
     calls,
     hits,
+    checks,
+    siteverify: over.siteverify ?? (async (token) => { checks.push(token); return PASSED; }),
     rateLimit: over.rateLimit ?? (async (bucket, windowS, max) => { hits.push({ bucket, windowS, max }); return true; }),
     env: (k) => (over.env ?? ENV)[k],
     loadCatalog: over.loadCatalog ?? (async () => catalog),
@@ -34,13 +40,13 @@ const post = (body, headers = {}) =>
   new Request('https://fn.example/darta-checkout', {
     method: 'POST',
     headers: { origin: SITE, 'content-type': 'application/json', ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
+    body: typeof body === 'string' ? body : JSON.stringify(body && typeof body === 'object' && !('human' in body) ? { ...body, human: HUMAN } : body),
   });
 const cart = (lines = [{ id: 'wax', v: '', q: 1 }], extra = {}) => ({ lines, coupon: '', mode: 'pickup', ...extra });
 
 test('GET tells the shop whether real payments are switched on', async () => {
   const on = await handleCheckout(new Request('https://fn.example/x', { headers: { origin: SITE } }), deps());
-  assert.deepEqual(await on.json(), { live: true });
+  assert.deepEqual(await on.json(), { live: true, captcha: '0x4AAAAsitekey' });
   assert.equal(on.headers.get('access-control-allow-origin'), '*');
   const off = await handleCheckout(new Request('https://fn.example/x', { headers: { origin: 'https://anywhere.example' } }), deps({ env: {} }));
   assert.deepEqual(await off.json(), { live: false });
@@ -293,4 +299,41 @@ test('memberships are refused until DARTA_PLANS_ON=1, and no Stripe call is made
   assert.equal((await res.json()).error, 'plans_off');
   assert.equal(d.calls.length, 0);
   assert.equal((await handleCheckout(post(cart()), deps({ env: off }))).status, 200);
+});
+
+test('payments only count as live when the bot check is configured too', async () => {
+  for (const missing of ['TURNSTILE_SECRET_KEY', 'TURNSTILE_SITE_KEY']) {
+    const env = { ...ENV }; delete env[missing];
+    const res = await handleCheckout(new Request('https://fn.example/x'), deps({ env }));
+    assert.deepEqual(await res.json(), { live: false }, missing);
+    const pay = await handleCheckout(post(cart()), deps({ env }));
+    assert.equal(pay.status, 503, missing);
+  }
+});
+
+test('no Stripe call without a passed bot check, and a failing check refuses the sale', async () => {
+  const cases = [
+    ['no token', { human: undefined }, async () => PASSED],
+    ['token not a string', { human: 12345 }, async () => PASSED],
+    ['Cloudflare says no', {}, async () => ({ success: false, 'error-codes': ['invalid-input-response'] })],
+    ['token made for another site', {}, async () => ({ ...PASSED, hostname: 'evil.example' })],
+    ['token made for another action', {}, async () => ({ ...PASSED, action: 'login' })],
+    ['Cloudflare down', {}, async () => { throw new Error('timeout'); }],
+  ];
+  for (const [name, extra, siteverify] of cases) {
+    const d = deps({ siteverify });
+    const body = { ...cart(), ...extra };
+    const res = await handleCheckout(post(JSON.stringify(body)), d);
+    assert.equal(res.status, 403, name);
+    assert.deepEqual(await res.json(), { error: 'bot_check' }, name);
+    assert.equal(d.calls.length, 0, `${name}: no Stripe call`);
+    assert.equal(d.hits.length, 0, `${name}: no rate-limit hit either`);
+  }
+});
+
+test('the bot check token is sent to Cloudflare once and the sale goes through', async () => {
+  const d = deps();
+  const res = await handleCheckout(post(cart()), d);
+  assert.equal(res.status, 200);
+  assert.deepEqual(d.checks, [HUMAN]);
 });

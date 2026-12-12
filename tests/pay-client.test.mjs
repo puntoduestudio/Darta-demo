@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../js/pay.js', import.meta.url), 'utf8');
-async function load({ fetchImpl, cart, demo = true }) {
+const TOKEN = 'cf-turnstile-token-0123456789';
+const LIVE = { live: true, captcha: '0x4AAAAsitekey' };
+async function load({ fetchImpl, cart, demo = true, human }) {
   globalThis.document = { querySelector: (sel) => (sel === 'meta[name="darta-demo"]' && demo ? {} : null), addEventListener: () => {} };
   globalThis.window = { DARTA: { lang: 'it', t: (s) => s, store: {
     lines: cart?.lines ?? [{ k: 'wax', id: 'wax', v: '', q: 2, extra: 'ignored' }],
@@ -13,12 +15,14 @@ async function load({ fetchImpl, cart, demo = true }) {
   } } };
   globalThis.fetch = fetchImpl;
   new Function(source)();   // a fresh copy of the script per test: it is a plain browser script, not a module
-  return globalThis.window.DARTA.pay;
+  const pay = globalThis.window.DARTA.pay;
+  pay.human = human ?? (async () => TOKEN);   // Cloudflare's widget needs a real page; here the token is faked
+  return pay;
 }
 const ok = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 
 test('mode: live, demo, and unknown when the server does not answer', async () => {
-  assert.equal(await (await load({ fetchImpl: async () => ok({ live: true }) })).mode(), 'live');
+  assert.equal(await (await load({ fetchImpl: async () => ok(LIVE) })).mode(), 'live');
   assert.equal(await (await load({ fetchImpl: async () => ok({ live: false }) })).mode(), 'demo');
   assert.equal(await (await load({ fetchImpl: async () => { throw new Error('offline'); } })).mode(), 'unknown');
   assert.equal(await (await load({ fetchImpl: async () => ok({}, 500) })).mode(), 'unknown');
@@ -27,13 +31,13 @@ test('mode: live, demo, and unknown when the server does not answer', async () =
 test('without the demo marker a server that says "payments off" is a fault, not a pretend shop', async () => {
   const pay = await load({ demo: false, fetchImpl: async () => ok({ live: false }) });
   assert.equal(await pay.mode(), 'unknown');
-  const live = await load({ demo: false, fetchImpl: async () => ok({ live: true }) });
+  const live = await load({ demo: false, fetchImpl: async () => ok(LIVE) });
   assert.equal(await live.mode(), 'live');
 });
 
 test('a server answer is remembered, a failure is not (so a hiccup never locks the shop into demo mode)', async () => {
   let calls = 0;
-  const pay = await load({ fetchImpl: async () => { calls++; return calls === 1 ? Promise.reject(new Error('x')) : ok({ live: true }); } });
+  const pay = await load({ fetchImpl: async () => { calls++; return calls === 1 ? Promise.reject(new Error('x')) : ok(LIVE); } });
   assert.equal(await pay.mode(), 'unknown');
   assert.equal(await pay.mode(), 'live');
   assert.equal(await pay.mode(), 'live');
@@ -50,7 +54,7 @@ test('start sends only ids, variants and quantities plus coupon and mode, and re
   assert.match(sent.url, /\/functions\/v1\/darta-checkout$/);
   assert.equal(sent.init.method, 'POST');
   assert.deepEqual(JSON.parse(sent.init.body), {
-    lines: [{ id: 'wax', v: '', q: 2 }, { id: 'gift', v: '50', q: 1 }], coupon: 'BENVENUTO10', mode: 'ship', lang: 'it',
+    lines: [{ id: 'wax', v: '', q: 2 }, { id: 'gift', v: '50', q: 1 }], coupon: 'BENVENUTO10', mode: 'ship', lang: 'it', human: TOKEN,
   });
 });
 
@@ -88,7 +92,23 @@ test('subscribe sends only the plan id and language, and returns the Stripe url'
   let sent;
   const pay = await load({ fetchImpl: async (url, init) => { sent = JSON.parse(init.body); return ok({ url: 'https://checkout.stripe.com/c/pay/cs_test_x' }); } });
   assert.equal(await pay.subscribe('premium'), 'https://checkout.stripe.com/c/pay/cs_test_x');
-  assert.deepEqual(sent, { plan: 'premium', lang: 'it' });
+  assert.deepEqual(sent, { plan: 'premium', lang: 'it', human: TOKEN });
   const bad = await load({ fetchImpl: async () => ok({ url: 'https://evil.example/' }) });
   await assert.rejects(bad.subscribe('premium'));
+});
+
+test('live needs the bot-check site key from the server; a live answer without it is a fault, not a live shop', async () => {
+  const pay = await load({ demo: false, fetchImpl: async () => ok({ live: true }) });
+  assert.equal(await pay.mode(), 'unknown');
+});
+
+test('no token, no payment request: a failed bot check stops before the cart leaves the page', async () => {
+  let posted = false;
+  const pay = await load({
+    human: async () => { throw Object.assign(new Error('bot_check'), { code: 'bot_check' }); },
+    fetchImpl: async (url, init) => { if (init?.method === 'POST') posted = true; return ok({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' }); },
+  });
+  await assert.rejects(pay.start(), (e) => { assert.match(pay.message(e), /persona/); return true; });
+  await assert.rejects(pay.subscribe('premium'), (e) => e.code === 'bot_check');
+  assert.equal(posted, false);
 });

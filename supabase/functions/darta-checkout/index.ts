@@ -2,7 +2,9 @@
 //   STRIPE_SECRET_KEY      sk_test_... first, sk_live_... when the client goes live (a restricted key with write access to
 //                          Checkout Sessions and Coupons is enough)
 //   STRIPE_WEBHOOK_SECRET  whsec_...: payments only count as "on" when the webhook that records orders can verify Stripe
-//   SITE_URL               https://darta-demo.netlify.app (also the only origin allowed to call this function)
+//   SITE_URL               https://dartabarberstudio.it (also the only origin allowed to call this function, with ALLOWED_ORIGINS)
+//   TURNSTILE_SITE_KEY     Cloudflare Turnstile site key (public: the probe hands it to the shop)
+//   TURNSTILE_SECRET_KEY   its secret: every checkout token is checked with Cloudflare before Stripe is called
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase (used only for the rate limiter).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handleCheckout } from './handler.ts';
@@ -47,6 +49,17 @@ async function rateLimit(bucket: string, windowS: number, max: number): Promise<
   return data === true;
 }
 
+/** Cloudflare's verdict on a Turnstile token. The handler decides what counts as passed. */
+async function siteverify(token: string): Promise<any> {
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret: Deno.env.get('TURNSTILE_SECRET_KEY') ?? '', response: token }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`siteverify ${res.status}`);
+  return res.json();
+}
+
 Deno.serve((req) =>
   handleCheckout(req, {
     env: (k) => Deno.env.get(k),
@@ -55,5 +68,6 @@ Deno.serve((req) =>
     rateLimit,
     nowSeconds: () => Math.floor(Date.now() / 1000),
     random: (n) => crypto.getRandomValues(new Uint8Array(n)),
+    siteverify,
   })
 );

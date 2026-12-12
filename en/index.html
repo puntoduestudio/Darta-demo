@@ -29,7 +29,7 @@
 <link rel="preload" as="fetch" href="/data/catalog.en.json" crossorigin="anonymous">
 <script>/* set layout flags before first paint: GL corridor, first-visit curtain */(function(d){var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){d.classList.add('gl');try{if(location.pathname.length<2&&!sessionStorage.getItem('darta-seen')&&!location.hash){d.classList.add('intro');sessionStorage.setItem('darta-seen','1')}}catch(e){}}})(document.documentElement)</script>
 <link rel="stylesheet" href="/css/styles.css?v=7755c0e1">
-<link rel="stylesheet" href="/css/shop.css?v=fd1a30c7">
+<link rel="stylesheet" href="/css/shop.css?v=f4291b62">
 <link rel="stylesheet" href="/css/scenes.css?v=6f79cbce">
 <!--gen:ld--><script type="application/ld+json">{"@context": "https://schema.org", "@type": "HairSalon", "@id": "https://dartabarberstudio.it/#salon", "name": "Darta Barber Studio", "url": "https://dartabarberstudio.it/en/", "description": "Thomas D'Attanasio's barber studio in Pescara. Skin fade, beard and style at Via Gobetti 184, Darta products in the online shop. Book in the app.", "image": ["https://dartabarberstudio.it/img/salon.webp", "https://dartabarberstudio.it/img/sign-hd.webp"], "logo": "https://dartabarberstudio.it/img/logo.png", "telephone": "+39 393 903 1656", "address": {"@type": "PostalAddress", "streetAddress": "Via Piero Gobetti 184", "postalCode": "65129", "addressLocality": "Pescara", "addressRegion": "PE", "addressCountry": "IT"}, "areaServed": {"@type": "City", "name": "Pescara"}, "hasMap": "https://www.google.com/maps/dir/?api=1&destination=Via+Piero+Gobetti+184+65129+Pescara", "currenciesAccepted": "EUR", "paymentAccepted": "Card, contactless", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00"}], "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": "Step-free entrance", "value": true}], "founder": {"@type": "Person", "name": "Thomas D'Attanasio"}, "foundingDate": "2025-11-08", "sameAs": ["https://www.instagram.com/darta_barberstudio/", "https://www.tiktok.com/@darta.barber"], "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hair", "url": "https://dartabarberstudio.it/en/services/capelli"}, "price": "20.00", "priceCurrency": "EUR"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Beard", "url": "https://dartabarberstudio.it/en/services/barba"}, "price": "20.00", "priceCurrency": "EUR"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Combo", "url": "https://dartabarberstudio.it/en/services/combo"}, "price": "30.00", "priceCurrency": "EUR"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Bleaching", "url": "https://dartabarberstudio.it/en/services/decolorazione"}}]}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://dartabarberstudio.it/#website", "url": "https://dartabarberstudio.it/en/", "name": "Darta Barber Studio", "inLanguage": "en", "publisher": {"@id": "https://dartabarberstudio.it/#salon"}}</script><!--/gen:ld-->
 </head>
@@ -355,6 +355,7 @@
       <p class="demo-note" id="coLiveNote" hidden>You pay securely on Stripe with a card, Apple Pay or Google Pay. You enter your name, phone and address there, and we never see your card details.</p>
       <p class="demo-note co-legal">By paying you accept the <a href="/en/terms" target="_blank">Terms of sale</a>. How we use your data: <a href="/en/privacy" target="_blank">Privacy policy</a></p>
       <p class="err" id="coPayErr" role="alert" hidden></p>
+      <div id="coHuman"></div>
       <button class="btn btn-p" type="submit" id="coSubmit"><svg class="i" aria-hidden="true"><use href="#s-check"/></svg><span id="coSubmitTxt">Confirm order</span></button>
     </form>
     <div id="coDone" hidden>
@@ -372,11 +373,11 @@
 </dialog>
 <!--/shared:dialogs-->
 
-<script defer src="/js/en.js?v=9581ad8e"></script>
+<script defer src="/js/en.js?v=323cf7dc"></script>
 <script defer src="/js/vendor/anime.umd.min.js?v=99b376c4"></script>
 <script defer src="/js/core.js?v=75c57b82"></script>
 <script defer src="/js/store.js?v=95e81d00"></script>
-<script defer src="/js/pay.js?v=c0b6419f"></script>
+<script defer src="/js/pay.js?v=f779eefd"></script>
 <script defer src="/js/cart.js?v=426e2f90"></script>
 <script defer src="/js/motion.js?v=64437ee6"></script>
 <script defer src="/js/shopintro.js?v=0f3bd7ba"></script>

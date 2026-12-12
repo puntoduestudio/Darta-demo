@@ -19,24 +19,58 @@ const MESSAGES={
   unknown_product:'Un prodotto del carrello non è più disponibile. Aggiorna il carrello.',
   bad_variant:'Un prodotto del carrello non è più disponibile. Aggiorna il carrello.',
   not_configured:'Il pagamento online non è ancora attivo.',
-  unknown_plan:'Questo abbonamento non è più disponibile. Aggiorna la pagina.'
+  unknown_plan:'Questo abbonamento non è più disponibile. Aggiorna la pagina.',
+  bot_check:'Non riusciamo a verificare che sei una persona. Ricarica la pagina e riprova.'
 };
 const FALLBACK='Non riesco ad aprire il pagamento. Riprova tra poco o scrivici su WhatsApp.';
 
 let known=null;   // 'live' | 'demo' once the server has answered; faults are not remembered
+let captcha='';   // Cloudflare Turnstile site key, handed out by the server with live:true
 /** 'live' (real payments on), 'demo' (payments off AND this site is marked as a demo) or 'unknown' (anything else). */
 function mode(){
   if(known)return Promise.resolve(known);
   return fetch(FN+'/darta-checkout',{signal:AbortSignal.timeout(4000)})
     .then(r=>r.ok?r.json():Promise.reject(new Error('probe '+r.status)))
-    .then(j=>j&&j.live===true?(known='live'):DEMO?(known='demo'):'unknown')
+    .then(j=>j&&j.live===true&&typeof j.captcha==='string'&&j.captcha?(captcha=j.captcha,known='live'):DEMO?(known='demo'):'unknown')
     .catch(()=>'unknown');
+}
+
+const fail=code=>Object.assign(new Error(code),{code});
+let tsLoad=null;
+/** Cloudflare's script, loaded only when someone actually pays (the policy allows challenges.cloudflare.com for this). */
+function turnstileJs(){
+  if(window.turnstile)return Promise.resolve(window.turnstile);
+  return tsLoad||(tsLoad=new Promise((ok,ko)=>{
+    const s=document.createElement('script');
+    s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async=true;
+    s.onload=()=>window.turnstile?ok(window.turnstile):ko(fail('bot_check'));
+    s.onerror=()=>{tsLoad=null;ko(fail('bot_check'))};
+    document.head.appendChild(s);
+  }));
+}
+/** A one-time Turnstile token proving a person clicked Pay. Usually invisible; Cloudflare shows a checkbox only when unsure. */
+async function human(){
+  if(!captcha)throw fail('bot_check');
+  const ts=await turnstileJs();
+  const box=document.createElement('div');
+  box.className='co-human';
+  (document.querySelector('#coHuman')||document.body).appendChild(box);
+  let id;
+  try{
+    return await new Promise((ok,ko)=>{
+      const t=setTimeout(()=>ko(fail('bot_check')),90000);
+      const done=f=>v=>{clearTimeout(t);f(v)};
+      id=ts.render(box,{sitekey:captcha,action:'checkout',language:D.lang,appearance:'interaction-only',
+        callback:done(ok),'error-callback':done(()=>ko(fail('bot_check'))),'timeout-callback':done(()=>ko(fail('bot_check')))});
+    });
+  }finally{try{if(id!==undefined)ts.remove(id)}catch(e){}box.remove()}
 }
 
 /** Sends the cart (ids and quantities only; the server prices it) and returns Stripe's hosted checkout URL. */
 async function start(){
   const S=D.store,t=S.totals();
-  const body={lines:S.lines.map(l=>({id:l.id,v:l.v,q:l.q})),coupon:S.coupon,mode:t.ship?'ship':'pickup',lang:D.lang};
+  const body={lines:S.lines.map(l=>({id:l.id,v:l.v,q:l.q})),coupon:S.coupon,mode:t.ship?'ship':'pickup',lang:D.lang,human:await D.pay.human()};
   let res,json={};
   try{
     res=await fetch(FN+'/darta-checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
@@ -48,9 +82,10 @@ async function start(){
 
 /** Starts a monthly Darta membership (plan id only: the server knows the price) and returns Stripe's hosted page. */
 async function subscribe(plan){
+  const human=await D.pay.human();   // outside the try: a failed bot check must not read as a network error
   let res,json={};
   try{
-    res=await fetch(FN+'/darta-checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plan,lang:D.lang}),signal:AbortSignal.timeout(20000)});
+    res=await fetch(FN+'/darta-checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plan,lang:D.lang,human}),signal:AbortSignal.timeout(20000)});
     json=await res.json().catch(()=>({}));
   }catch(e){throw Object.assign(new Error('network'),{code:'network'})}
   if(res.ok&&typeof json.url==='string'&&json.url.startsWith(STRIPE_HOST))return json.url;
@@ -81,5 +116,5 @@ async function order(sessionId){
   }catch(e){return {error:'network'}}
 }
 
-D.pay={mode,start,subscribe,order,message:err=>D.t(MESSAGES[err&&err.code]||FALLBACK)};
+D.pay={mode,start,subscribe,order,human,message:err=>D.t(MESSAGES[err&&err.code]||FALLBACK)};
 })();
