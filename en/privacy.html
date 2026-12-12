@@ -23,7 +23,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Barlow-400.woff2" crossorigin>
 <script>/* set layout flags before first paint: GL corridor, first-visit curtain */(function(d){var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){d.classList.add('gl');try{if(location.pathname.length<2&&!sessionStorage.getItem('darta-seen')&&!location.hash){d.classList.add('intro');sessionStorage.setItem('darta-seen','1')}}catch(e){}}})(document.documentElement)</script>
 <link rel="stylesheet" href="/css/styles.css?v=7755c0e1">
-<link rel="stylesheet" href="/css/shop.css?v=f4291b62">
+<link rel="stylesheet" href="/css/shop.css?v=60e79ac0">
 <link rel="stylesheet" href="/css/pages.css?v=0fe42e9e">
 </head>
 <body class="page-inner page-legal">
@@ -88,7 +88,7 @@
 <h3>Darta memberships</h3>
 <p>Memberships cannot be activated yet. Once they are available, for a Darta Essential or Darta Premium membership we will use the same details as for an order. Monthly renewals and cancellation are handled by Stripe, which tells us whether your membership is active so we can give you the included services. Legal basis: performing the contract (Art. 6(1)(b) GDPR).</p>
 <h3>Site security</h3>
-<p>To stop abuse and automated attacks we count how many requests come from the same device within a few minutes. We do not store your IP address in plain form: we turn it into a short code (a hash). It is still pseudonymised personal data, which we use only for this purpose and delete automatically at regular intervals. The providers that host the site also log technical access data (such as IP address and browser) to keep it running safely. Legal basis: our legitimate interest in protecting the site and our customers (Art. 6(1)(f) GDPR).</p>
+<p>To stop abuse and automated attacks we count how many requests come from the same device within a few minutes. We do not store your IP address in plain form: we turn it into a short code (a hash). It is still pseudonymised personal data, which we use only for this purpose and delete automatically at regular intervals. When you pay, Cloudflare Turnstile checks that a person, not an automated program, pressed the button: for this it uses your IP address and some technical browser data at that moment. The providers that host the site also log technical access data (such as IP address and browser) to keep it running safely. Legal basis: our legitimate interest in protecting the site and our customers (Art. 6(1)(f) GDPR).</p>
 <h3>Contacting us</h3>
 <p>If you message us on WhatsApp, by email or by phone, we use your details only to reply. Legal basis: your requests before or during a contract (Art. 6(1)(b) GDPR).</p>
 
@@ -107,6 +107,7 @@
   <li><b>Stripe</b>: payments and membership management (renewals and cancellations).</li>
   <li><b>Supabase</b>: database with orders.</li>
   <li><b>Netlify</b>: website hosting.</li>
+  <li><b>Cloudflare</b>: bot check (Turnstile) when you pay.</li>
   <li><b>Resend</b>: sending the new-order email to the studio.</li>
 </ul>
 <p>Some of these providers may handle data outside the European Union, for example in the United States. In that case the transfer relies on the safeguards set out in the GDPR, such as European Commission adequacy decisions or standard contractual clauses.</p>
@@ -231,11 +232,11 @@
 </dialog>
 
 
-<script defer src="/js/en.js?v=323cf7dc"></script>
+<script defer src="/js/en.js?v=ccdc1574"></script>
 <script defer src="/js/vendor/anime.umd.min.js?v=99b376c4"></script>
 <script defer src="/js/core.js?v=75c57b82"></script>
 <script defer src="/js/store.js?v=95e81d00"></script>
-<script defer src="/js/pay.js?v=f779eefd"></script>
+<script defer src="/js/pay.js?v=20653b06"></script>
 <script defer src="/js/cart.js?v=426e2f90"></script>
 <script defer src="/js/motion.js?v=64437ee6"></script>
 <script defer src="/js/main.js?v=4b29db2b"></script>

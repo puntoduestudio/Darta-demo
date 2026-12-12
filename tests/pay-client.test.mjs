@@ -112,3 +112,64 @@ test('no token, no payment request: a failed bot check stops before the cart lea
   await assert.rejects(pay.subscribe('premium'), (e) => e.code === 'bot_check');
   assert.equal(posted, false);
 });
+
+/* The real human() against a fake Cloudflare: a minimal DOM, a fake turnstile object, and a script tag we "load" by hand. */
+function domWithTurnstile({ loads = true } = {}) {
+  const el = (tag) => ({ tag, children: [], removed: false, className: '', textContent: '',
+    appendChild(c) { this.children.push(c); return c; }, prepend(c) { this.children.unshift(c); }, remove() { this.removed = true; } });
+  const head = el('head');
+  const slot = el('div');
+  const ts = { renders: [], removed: [], render(box, opts) { this.renders.push({ box, opts }); return 'w1'; }, remove(id) { this.removed.push(id); } };
+  head.appendChild = (s) => { head.children.push(s); if (loads) setTimeout(() => { globalThis.window.turnstile = ts; s.onload(); }, 0); return s; };
+  return { head, slot, ts, el };
+}
+async function loadReal(dom) {
+  globalThis.document = { querySelector: (sel) => (sel === '#coHuman' ? dom.slot : null), addEventListener: () => {},
+    createElement: (tag) => dom.el(tag), head: dom.head, body: dom.el('body') };
+  globalThis.window = { DARTA: { lang: 'it', t: (s) => s, store: { lines: [{ id: 'wax', v: '', q: 1 }], coupon: '', totals: () => ({ ship: false }) } } };
+  globalThis.fetch = async () => ok(LIVE);
+  new Function(source)();
+  const pay = globalThis.window.DARTA.pay;
+  await pay.mode();   // the probe hands out the site key
+  return pay;
+}
+
+test('human(): renders with the probe site key and action checkout, returns the token, then removes the widget', async () => {
+  const dom = domWithTurnstile();
+  const pay = await loadReal(dom);
+  const token = pay.human();
+  await new Promise((r) => setTimeout(r, 5));
+  const { box, opts } = dom.ts.renders[0];
+  assert.equal(opts.sitekey, LIVE.captcha);
+  assert.equal(opts.action, 'checkout');   // must match humanPassed() on the server
+  assert.equal(dom.head.children[0].src, 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+  opts['before-interactive-callback']();
+  assert.match(box.children[0].textContent, /Spunta la casella/);
+  opts.callback('tok-123');
+  assert.equal(await token, 'tok-123');
+  assert.deepEqual(dom.ts.removed, ['w1']);
+  assert.equal(box.removed, true);
+});
+
+test('human(): an error or timeout from Cloudflare, or a render that throws, ends in bot_check', async () => {
+  for (const how of ['error-callback', 'timeout-callback', 'throw']) {
+    const dom = domWithTurnstile();
+    if (how === 'throw') dom.ts.render = () => { throw new Error('bad sitekey'); };
+    const pay = await loadReal(dom);
+    const settled = pay.human().then(() => null, (e) => e);   // caught at once: the throw case rejects during the wait below
+    await new Promise((r) => setTimeout(r, 5));
+    if (how !== 'throw') dom.ts.renders[0].opts[how]();
+    assert.equal((await settled)?.code, 'bot_check', how);
+  }
+});
+
+test('human(): a Cloudflare script that never loads gives up after 15 s instead of leaving the shop stuck', async (t) => {
+  const dom = domWithTurnstile({ loads: false });
+  const pay = await loadReal(dom);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const token = pay.human();
+  await Promise.resolve();
+  t.mock.timers.tick(15000);
+  await assert.rejects(token, (e) => e.code === 'bot_check');
+  assert.equal(dom.head.children[0].removed, true, 'the dead script tag is dropped so the next click tries again');
+});

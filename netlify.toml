@@ -47,6 +47,14 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# The old Netlify address sends everyone to the real domain: one copy of the site for Google, and the checkout's
+# bot check only knows dartabarberstudio.it. Branch and preview deploys have other hostnames and are not affected.
+[[redirects]]
+  from = "https://darta-demo.netlify.app/*"
+  to = "https://dartabarberstudio.it/:splat"
+  status = 301
+  force = true
+
 # Clean URLs for the generated pages (shop.html -> /shop, prodotti/x.html -> /prodotti/x ...).
 # /shop and /servizi are forced because /servizi is also a folder; the other two only apply when no file exists at that path.
 [[redirects]]

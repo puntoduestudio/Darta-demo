@@ -76,6 +76,7 @@ window.DARTA_EN={
 "Spedizione gratuita sbloccata.":"Free shipping unlocked.",
 "Spremi":"Squeeze",
 "Spruzza":"Spray",
+"Spunta la casella qui sotto per continuare.":"Tick the box below to continue.",
 "Svita":"Unscrew",
 "Ti inviamo gli acquisti via email appena confermati dal salone.":"We email your purchases as soon as the studio confirms them.",
 "Ti mancano {amount} per la spedizione gratuita.":"Add {amount} more for free shipping.",

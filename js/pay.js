@@ -37,15 +37,19 @@ function mode(){
 
 const fail=code=>Object.assign(new Error(code),{code});
 let tsLoad=null;
+const LOAD_MS=15000;   // Cloudflare's script must load within this, or the customer is told to retry
 /** Cloudflare's script, loaded only when someone actually pays (the policy allows challenges.cloudflare.com for this). */
 function turnstileJs(){
   if(window.turnstile)return Promise.resolve(window.turnstile);
   return tsLoad||(tsLoad=new Promise((ok,ko)=>{
     const s=document.createElement('script');
+    // a stalled or blocked load must end in a clear message, not a Pay button stuck on "Ti porto al pagamento..."
+    const bad=()=>{clearTimeout(t);tsLoad=null;s.remove();ko(fail('bot_check'))};
+    const t=setTimeout(bad,LOAD_MS);
     s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     s.async=true;
-    s.onload=()=>window.turnstile?ok(window.turnstile):ko(fail('bot_check'));
-    s.onerror=()=>{tsLoad=null;ko(fail('bot_check'))};
+    s.onload=()=>{clearTimeout(t);if(window.turnstile)ok(window.turnstile);else bad()};
+    s.onerror=bad;
     document.head.appendChild(s);
   }));
 }
@@ -61,8 +65,11 @@ async function human(){
     return await new Promise((ok,ko)=>{
       const t=setTimeout(()=>ko(fail('bot_check')),90000);
       const done=f=>v=>{clearTimeout(t);f(v)};
-      id=ts.render(box,{sitekey:captcha,action:'checkout',language:D.lang,appearance:'interaction-only',
-        callback:done(ok),'error-callback':done(()=>ko(fail('bot_check'))),'timeout-callback':done(()=>ko(fail('bot_check')))});
+      const hint=()=>{const p=document.createElement('p');p.className='co-human-hint';p.textContent=D.t('Spunta la casella qui sotto per continuare.');box.prepend(p)};
+      try{
+        id=ts.render(box,{sitekey:captcha,action:'checkout',language:D.lang,appearance:'interaction-only','before-interactive-callback':hint,
+          callback:done(ok),'error-callback':done(()=>ko(fail('bot_check'))),'timeout-callback':done(()=>ko(fail('bot_check')))});
+      }catch(e){done(()=>ko(fail('bot_check')))()}
     });
   }finally{try{if(id!==undefined)ts.remove(id)}catch(e){}box.remove()}
 }

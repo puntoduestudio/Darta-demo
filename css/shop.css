@@ -380,3 +380,4 @@ dialog.co.out{animation:pdpOut .17s ease-in forwards}
 /* Cloudflare's bot check: invisible unless Cloudflare needs a click, then a small box above the Pay button */
 #coHuman:empty{display:none}
 #coHuman .co-human{margin:0 0 .75rem}
+#coHuman .co-human-hint{margin:0 0 .5rem;font-size:.875rem;color:var(--text)}

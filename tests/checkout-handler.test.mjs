@@ -337,3 +337,48 @@ test('the bot check token is sent to Cloudflare once and the sale goes through',
   assert.equal(res.status, 200);
   assert.deepEqual(d.checks, [HUMAN]);
 });
+
+test('the bot check guards memberships too', async () => {
+  for (const siteverify of [async () => ({ success: false }), async () => { throw new Error('down'); }]) {
+    const d = deps({ siteverify });
+    const res = await handleCheckout(post({ plan: 'premium', lang: 'it' }), d);
+    assert.equal(res.status, 403);
+    assert.deepEqual(await res.json(), { error: 'bot_check' });
+    assert.equal(d.calls.length, 0);
+  }
+  const none = deps();
+  const res = await handleCheckout(post(JSON.stringify({ plan: 'premium', lang: 'it' })), none);
+  assert.equal(res.status, 403);
+  assert.equal(none.checks.length, 0, 'no token, no call to Cloudflare');
+});
+
+test('a verdict passes only with success === true, action checkout and an exact allowed hostname', async () => {
+  const refused = [
+    { ...PASSED, hostname: 'shop.example.evil.com' }, { ...PASSED, hostname: 'evil-shop.example' }, { ...PASSED, hostname: 'example' },
+    { ...PASSED, hostname: '' }, (({ hostname, ...v }) => v)(PASSED), (({ action, ...v }) => v)(PASSED),
+    { ...PASSED, success: 'true' }, { ...PASSED, success: 1 }, null, 'yes',
+  ];
+  for (const verdict of refused) {
+    const d = deps({ siteverify: async () => verdict });
+    const res = await handleCheckout(post(cart()), d);
+    assert.equal(res.status, 403, JSON.stringify(verdict));
+    assert.equal(d.calls.length, 0);
+  }
+  // with two allowed origins, a token made on the second one is fine
+  const env = { ...ENV, ALLOWED_ORIGINS: `${SITE},https://other.example` };
+  const two = deps({ env, siteverify: async () => ({ ...PASSED, hostname: 'other.example' }) });
+  assert.equal((await handleCheckout(post(cart(), { origin: 'https://other.example' }), two)).status, 200);
+});
+
+test('tokens that are empty or oversized never reach Cloudflare, and nothing is priced before the check', async () => {
+  for (const human of ['', 'short', 'x'.repeat(2049)]) {
+    const d = deps();
+    const res = await handleCheckout(post({ ...cart(), human }), d);
+    assert.equal(res.status, 403, `length ${human.length}`);
+    assert.equal(d.checks.length, 0);
+  }
+  let loaded = false;
+  const d = deps({ siteverify: async () => ({ success: false }), loadCatalog: async () => { loaded = true; return catalog; } });
+  await handleCheckout(post(cart()), d);
+  assert.equal(loaded, false, 'the catalog is not even fetched for a request that fails the bot check');
+});
