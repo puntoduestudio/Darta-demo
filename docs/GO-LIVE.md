@@ -9,19 +9,19 @@ The technical steps are in [`PAYMENTS.md`](PAYMENTS.md) step 6. This page says w
 | Item | State |
 |---|---|
 | Payment server (`darta-checkout`) | answers `{"live":false}`: test key set, webhook secret removed on 2 Dec on purpose |
-| `SITE_URL`, `ALLOWED_ORIGINS` | already set to dartabarberstudio.it (and the old Netlify address) |
+| `SITE_URL`, `ALLOWED_ORIGINS` | set to dartabarberstudio.it (and the old Netlify address) on 2 Dec, per the payments session's notes. **Verify in Supabase** before step 6: the checkout reads the catalog and builds Stripe's return links from `SITE_URL` |
 | Stripe account `acct_1UhzvCQwG3fM0wqk` | test mode proven on 2 Dec (order DA-E2WDUEE). **Not checked:** whether live payments are activated (business details, ID, IBAN) |
 | Memberships and Darta Card | off on the server (`DARTA_PLANS_ON`, `DARTA_WALLET_ON` not set); they stay off |
 | Product markup for Google | valid in Search Console (price, shipping 3 EUR, free from 40, 14-day returns); `deliveryTime` missing |
 
 ## Steps, in this order
 
-1. **Thomas: the OK to sell for real.** Also a yes on the product descriptions (until now the pages said they were still to be confirmed) and on the service descriptions (`data/services.json` still says they are examples).
+1. **Thomas: the OK to sell for real.** Also a yes on the product and service descriptions: the branch drops the notes that called them examples, so **do not push without this yes**.
 2. **Manuel, in Stripe (live mode, signed in yourself):** check the account says payments and payouts are active. If Stripe asks for documents or the IBAN, only Thomas can provide them.
 3. **Manuel: live key.** Stripe > Developers > API keys > Create restricted key, name `darta-shop-checkout-live`, *write* on Checkout Sessions and Coupons, nothing else. Put it in Supabase (project `kemfyrbrlsbuberjqzje` > Edge Functions > Secrets) as `STRIPE_SECRET_KEY`, replacing the test key. Never in chat or in the repo.
-4. **Manuel: live webhook.** Stripe (live mode) > Developers > Webhooks > Add endpoint, description `darta-shop-orders-live`, URL `https://kemfyrbrlsbuberjqzje.supabase.co/functions/v1/darta-stripe-webhook`, events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`. Copy its signing secret into Supabase as `STRIPE_WEBHOOK_SECRET`. Keep the failing-webhook email alerts on.
+4. **Manuel: live webhook, but keep its secret for step 6.** Stripe (live mode) > Developers > Webhooks > Add endpoint, description `darta-shop-orders-live`, URL `https://kemfyrbrlsbuberjqzje.supabase.co/functions/v1/darta-stripe-webhook`, events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`. Keep the failing-webhook email alerts on. Do not paste the signing secret into Supabase yet: the moment it is there, the server takes real payments, and the live pages still say "Nessun pagamento reale".
 5. **Manuel: customer receipts.** Stripe > Settings > Customer emails > Successful payments: on (the thank-you page promises one).
-6. **Claude: switch the site.** Check that `darta-checkout` answers `{"live":true}`, then push `claude/darta-go-live` to `main` and check a product page live: the checkout button says "Paga".
+6. **Claude, then Manuel, minutes apart: switch the site.** Claude pushes `claude/darta-go-live` to `main` and waits for the deploy (from then until the secret is in, the checkout says "Pagamento non disponibile", which is honest). Manuel then pastes the webhook's signing secret into Supabase as `STRIPE_WEBHOOK_SECRET`. Claude checks that `darta-checkout` answers `{"live":true}` and that a product page's checkout says "Paga".
 7. **Manuel or Thomas: one real order.** Buy the cheapest product with a real card, check it in Stripe > Payments and in the `darta_orders` table, then refund it from Stripe.
 8. **Google Merchant Center, after step 6.** Create the account (better Thomas's Google account with Manuel as admin; creating it means accepting Google's terms: the owner decides). Link the site through Search Console (already verified), set shipping (3 EUR, free from 40, Italy) with the delivery days Thomas gives (asked on WhatsApp on 6 Dec), set the 14-day return policy, and let Merchant Center import the products from the site.
 

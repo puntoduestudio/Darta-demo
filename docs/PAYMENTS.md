@@ -57,7 +57,7 @@ Stripe  --redirect-->  /ordine?s=cs_...  -->  Edge Function darta-order  -->  th
 - **Tax and invoices.** Prices are shown VAT included. Stripe is not configured for automatic tax or invoices; the accountant decides how receipts and e-invoices are issued.
 - **Refunds and fulfilment.** Refunds are done in the Stripe Dashboard. The `fulfilment` column of `darta_orders` (new, ready, shipped, picked_up, cancelled) is ready for an admin screen but nothing updates it yet.
 - **Stock.** Not tracked: every product can always be bought.
-- **Shipping.** One flat rate (4,90 EUR, free from 40 EUR) and Italy only, taken from `data/catalog.json`.
+- **Shipping.** One flat rate (3 EUR, free from 40 EUR) and Italy only, taken from `data/catalog.json`.
 - **Minimum order online:** 5 EUR (the cheapest product is 13 EUR). Tiny amounts are what card-testing bots probe with.
 
 ## Operations
