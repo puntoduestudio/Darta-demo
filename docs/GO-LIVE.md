@@ -9,10 +9,11 @@ The technical steps are in [`PAYMENTS.md`](PAYMENTS.md) step 6. This page says w
 | Item | State |
 |---|---|
 | Payment server (`darta-checkout`) | answers `{"live":false}`: test key set, webhook secret removed on 2 Dec on purpose |
-| `SITE_URL`, `ALLOWED_ORIGINS` | set to dartabarberstudio.it (and the old Netlify address) on 2 Dec, per the payments session's notes. **Verify in Supabase** before step 6: the checkout reads the catalog and builds Stripe's return links from `SITE_URL` |
+| Supabase secrets (checked 12 Dec) | `SITE_URL` = `https://dartabarberstudio.it` (its SHA256 in the Secrets page matches), `ALLOWED_ORIGINS` accepts dartabarberstudio.it and the old Netlify address and refuses others, `STRIPE_SECRET_KEY` = the 2 Dec test key. Missing: `STRIPE_WEBHOOK_SECRET` (so payments are off) and `RESEND_API_KEY` / `ORDER_NOTIFY_TO` (so no order email reaches the salon: Thomas sees orders only in the Stripe app) |
 | Stripe account `acct_1UhzvCQwG3fM0wqk` | test mode proven on 2 Dec (order DA-E2WDUEE). **Not checked:** whether live payments are activated (business details, ID, IBAN) |
 | Memberships and Darta Card | off on the server (`DARTA_PLANS_ON`, `DARTA_WALLET_ON` not set); they stay off |
 | Product markup for Google | valid in Search Console (price, shipping 3 EUR, free from 40, 14-day returns); `deliveryTime` missing |
+| Delivery times (Thomas, WhatsApp 9 Dec) | ships the same day; "max 2 giorni per Pescara". **Rest of Italy not given.** Sometimes delivers in person; Manuel agreed not to put that on the site |
 
 ## Steps, in this order
 
@@ -27,5 +28,7 @@ The technical steps are in [`PAYMENTS.md`](PAYMENTS.md) step 6. This page says w
 
 ## Still open
 
-- Delivery days, for the product markup (`deliveryTime`) and for Merchant Center: waiting for Thomas.
+- Delivery days for the rest of Italy (the courier's time): Thomas gave only Pescara. Needed for the product markup (`deliveryTime`, destination is all of Italy) and for Merchant Center. Same-day handling is known.
+- Order email to the salon: decide whether Thomas wants an email per order (Resend account and three secrets, `PAYMENTS.md` step 4) or the Stripe app notifications are enough.
+- "Entro natale ce l'hai" (Thomas, 9 Dec, after a voice note from Manuel): what he promised by Christmas is not in the text; Manuel knows.
 - `PAYMENTS.md` advises moving the live shop to a Supabase project owned by the client. Today the project is in Manuel's organisation and holds only Darta (the PT app was removed on 6 Dec). Deciding whether to move it is Manuel's call.
