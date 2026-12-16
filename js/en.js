@@ -67,6 +67,7 @@ window.DARTA_EN={
 "Ritiro gratuito in salone, Via Gobetti 184":"Free pickup at the studio, Via Gobetti 184",
 "Ritiro gratuito in salone, Via Gobetti 184.":"Free pickup at the studio, Via Gobetti 184.",
 "Ritiro in salone":"Pickup at the studio",
+"Scegli la taglia.":"Pick a size.",
 "Sconto":"Discount",
 "Scuoti":"Shake",
 "Se hai pagato, Stripe ti ha mandato la ricevuta via email. Scrivici su WhatsApp e verifichiamo subito.":"If you paid, Stripe has emailed you a receipt. Message us on WhatsApp and we'll check straight away.",

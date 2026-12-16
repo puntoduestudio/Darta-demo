@@ -58,7 +58,10 @@
       "name": "Eco Spray",
       "tag": "With aloe vera and green tea",
       "size": "300 ml",
-      "key": ["Aloe vera", "Green tea"],
+      "key": [
+        "Aloe vera",
+        "Green tea"
+      ],
       "short": "Aloe vera and green tea, 300 ml.",
       "desc": "The Darta hairspray with aloe vera and green tea, in a 300 ml can.",
       "use": [
@@ -102,7 +105,10 @@
       "name": "Curl Control",
       "tag": "Aloe vera and coconut oil",
       "size": "250 ml",
-      "key": ["Aloe vera", "Coconut oil"],
+      "key": [
+        "Aloe vera",
+        "Coconut oil"
+      ],
       "short": "Curls under control.",
       "desc": "The Darta product for curly hair with aloe vera and coconut oil, in a pump bottle.",
       "use": [
@@ -142,6 +148,84 @@
           3
         ]
       ]
+    },
+    "longsleeve-quadri-nera": {
+      "name": "Black long sleeve, plaid sleeves",
+      "tag": "Long sleeve",
+      "short": "Black top with plaid sleeves showing underneath.",
+      "desc": "A loose black top, with long black and white plaid sleeves coming out from the short ones."
+    },
+    "longsleeve-quadri-bianca": {
+      "name": "White long sleeve, plaid sleeves",
+      "tag": "Long sleeve",
+      "short": "White top with plaid sleeves showing underneath.",
+      "desc": "A loose white top, with long black and white plaid sleeves coming out from the short ones."
+    },
+    "coach-jacket": {
+      "name": "Black coach jacket",
+      "tag": "Jacket",
+      "short": "Black jacket with lettering on the sleeves.",
+      "desc": "A black jacket with a collar and a button front, and light lettering down both sleeves."
+    },
+    "tee-vive-feliz": {
+      "name": "Black VIVE FELIZ tee",
+      "tag": "Tee",
+      "short": "Black tee with lettering on the back.",
+      "desc": "A loose black tee. The front is plain, the back reads VIVE FELIZ QUE TODO PASA."
+    },
+    "tee-mas-amor": {
+      "name": "White MÀS AMOR tee",
+      "tag": "Tee",
+      "short": "White tee with red lettering on the back.",
+      "desc": "A loose white tee. The front is plain, the back reads MÀS AMOR POR FAVOR in red."
+    },
+    "tee-grigio": {
+      "name": "Washed grey tee",
+      "tag": "Tee",
+      "short": "Plain washed grey tee.",
+      "desc": "A loose tee in washed grey, with no lettering."
+    },
+    "tee-nera-usata": {
+      "name": "Black distressed tee",
+      "tag": "Tee",
+      "short": "Black tee with a worn look.",
+      "desc": "A loose black tee with a worn look and no lettering."
+    },
+    "longsleeve-stampa": {
+      "name": "Black printed long sleeve",
+      "tag": "Long sleeve",
+      "short": "Black long sleeve with a Madonna print.",
+      "desc": "A black long sleeve with a Madonna print on the front. The cuffs and hem are raw cut."
+    },
+    "overshirt": {
+      "name": "Washed grey overshirt",
+      "tag": "Overshirt",
+      "short": "Washed grey overshirt, to wear open or closed.",
+      "desc": "A washed grey overshirt with a collar and buttons. Wear it closed, or open over a tee."
+    },
+    "longsleeve-nera": {
+      "name": "Black long sleeve",
+      "tag": "Long sleeve",
+      "short": "Black long sleeve without cuffs.",
+      "desc": "A loose black long sleeve, with no cuffs and no lettering."
+    },
+    "pantalone-bottoni": {
+      "name": "Black balloon trousers, side buttons",
+      "tag": "Trousers",
+      "short": "Black balloon trousers with side buttons.",
+      "desc": "Black balloon trousers, wide in the leg and narrow at the hem, with side buttons."
+    },
+    "pantalone-elastico": {
+      "name": "Black balloon trousers, elastic waist",
+      "tag": "Trousers",
+      "short": "Black balloon trousers with an elastic waist.",
+      "desc": "Black balloon trousers, wide in the leg and narrow at the hem, with an elastic waist."
+    },
+    "cardigan": {
+      "name": "Charcoal grey knit cardigan",
+      "tag": "Cardigan",
+      "short": "Charcoal knit cardigan.",
+      "desc": "A charcoal knit cardigan with a V-neck and a button front."
     }
   }
 }

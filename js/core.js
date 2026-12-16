@@ -109,7 +109,7 @@ D.router={
   }
 };
 // where things live (the English pages sit under /en/)
-D.url={product:p=>(EN?'/en/products/':'/prodotti/')+p.slug,service:s=>(EN?'/en/services/':'/servizi/')+s.slug,thumb:p=>'/img/cut/'+p.slug+'-m.webp'};
+D.url={product:p=>(EN?'/en/products/':'/prodotti/')+p.slug,service:s=>(EN?'/en/services/':'/servizi/')+s.slug,thumb:p=>(p.cat==='outfit'?'/img/capi/':'/img/cut/')+p.slug+'-m.webp'};
 D.path={home:EN?'/en/':'/',shop:EN?'/en/shop/hairstyling':'/shop/hairstyling',services:EN?'/en/services':'/servizi',order:EN?'/en/order':'/ordine'};
 D.hash={cart:EN?'#cart':'#carrello',checkout:'#checkout'};
 // old shared links (#prodotto/<slug>) now have their own page

@@ -41,6 +41,31 @@ a.pcard-add{text-decoration:none}
 }
 .page-product footer{padding-bottom:3rem}
 
+/* ===== a piece of clothing: the model wearing it, front and back ===== */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.capo-gallery{display:grid;gap:12px;min-width:0}
+.capo-stage{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:#dcdcda;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.capo-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s;-webkit-user-drag:none}
+.capo-view.on{opacity:1;visibility:visible;transition:opacity .35s var(--ease)}
+.capo-turn{position:absolute;left:50%;bottom:16px;translate:-50% 0;z-index:2;display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:0 1.3em 0 1.1em;border-radius:var(--pill);background:rgba(11,11,10,.82);color:#f4f1ea;font:600 .9375rem/1 var(--fb);white-space:nowrap;transition:background .2s,scale .2s}
+.capo-turn:hover{background:#0b0b0a}
+.capo-turn:active{scale:.96}
+.capo-thumbs{display:flex;gap:10px}
+.capo-thumbs button{width:66px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.65;transition:opacity .2s,border-color .2s}
+.capo-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.capo-thumbs button:hover{opacity:1}
+.capo-thumbs [aria-pressed=true]{opacity:1;border-color:var(--text)}
+.pp .capo-h{font-size:clamp(2.4rem,6.5vw,4rem)}
+#ppVars.capo-sizes{margin:1.6rem 0 1.4rem;border:0;padding:0}
+.capo-sizes legend{margin-bottom:.6rem;font-weight:600}
+.page-capo .acc a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.capo-sizes .chips span{min-width:52px;justify-content:center}
+.capo-sizes input:checked+span{background:var(--text);border-color:var(--text);color:var(--bg)}
+.capo-sizes input:disabled+span{opacity:.5;text-decoration:line-through;cursor:not-allowed}
+.capo-sizes .err:empty{display:none}
+@media(min-width:900px){.capo-gallery{position:sticky;top:96px;width:min(100%,calc((100svh - 220px)*.75));min-width:min(100%,380px)}}
+@media(prefers-reduced-motion:reduce){.capo-view,.capo-view.on{transition:none}}
+
 /* ===== services ===== */
 a.row{text-decoration:none;color:inherit;transition:background .25s}
 a.row .n{transition:color .25s}

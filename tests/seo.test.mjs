@@ -64,10 +64,10 @@ test('structured data: the salon on the home pages, a priced Product on each pro
       assert.equal(prod.offers.priceCurrency, 'EUR');
       const crumbs = blocks.find((b) => b['@type'] === 'BreadcrumbList').itemListElement;
       assert.equal(crumbs.at(-1).item, SITE + urlOf(file), `${file}: the last crumb is the page itself`);
-      assert.equal(crumbs.length, 4, `${file}: Home / Shop / Hairstyling / product`);
+      assert.equal(crumbs.length, 4, `${file}: Home / Shop / Hairstyling or Outfit / product`);
     }
   }
-  assert.ok(!ld(read('shop/outfit.html')).some((b) => b['@type'] === 'Product'), 'clothing has no price yet, so no Product markup');
+  assert.ok(!ld(read('shop/outfit.html')).some((b) => b['@type'] === 'Product'), 'the Product markup sits on each piece, not on the list');
 });
 
 test('llms.txt describes the salon and both shops with the data prices', () => {

@@ -36,7 +36,7 @@ function lineEl(x){
     el('a',{class:'line-img',href:D.url.product(p),'aria-hidden':'true',tabindex:'-1'},thumb(p)),
     el('div',{class:'line-main'},
       el('b',{},el('a',{href:D.url.product(p),text:name})),
-      el('span',{text:p.recurring?tr('Abbonamento mensile'):p.tag+' · '+p.size}),
+      el('span',{text:p.recurring?tr('Abbonamento mensile'):p.size?p.tag+' · '+p.size:p.tag}),
       el('div',{class:'qty','role':'group','aria-label':tr('Quantità {name}',{name})},
         el('button',{type:'button','data-act':'dec','aria-label':tr('Meno {name}',{name})},icon('s-minus')),
         el('output',{class:'num','aria-live':'polite',text:l.q}),

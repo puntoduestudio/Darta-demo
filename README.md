@@ -2,7 +2,7 @@
 
 Demo website concept for **Darta Barber Studio** (Via Gobetti 184, Pescara), designed and developed by [Punto Due Studio](https://puntoduestudio.it).
 
-The site is a booking landing page that doubles as a small **e-commerce**: every product and every service has its own page, products are rendered in 3D, there is a cart, a demo checkout. The shop sells only the real Darta products (Hair Pomade, Hair Powder Clay, Beard Oil, Eco Spray, Curl Man, Curl Control); the two Darta Club memberships (Essential and Premium, monthly, `plans` in `data/catalog.json`) are sold through Stripe subscriptions; the gift card and kit code paths are still in the cart, pricing and tests but no product uses them. No framework, no build step, no backend: static files on Netlify.
+The site is a booking landing page that doubles as a small **e-commerce**: every product and every service has its own page, products are rendered in 3D, there is a cart, a demo checkout. The shop sells the real Darta products (Hair Pomade, Hair Powder Clay, Beard Oil, Eco Spray, Curl Man, Curl Control) and the 13 pieces of the clothing collection; the two Darta Club memberships (Essential and Premium, monthly, `plans` in `data/catalog.json`) are sold through Stripe subscriptions; the gift card and kit code paths are still in the cart, pricing and tests but no product uses them. No framework, no build step, no backend: static files on Netlify.
 
 ## What is in it
 
@@ -11,8 +11,8 @@ The site is a booking landing page that doubles as a small **e-commerce**: every
 | Home (`/`) | Raw WebGL dive into the salon sign that dissolves into the shop intro: a dark 3D lineup where a spotlight travels from product to product (scroll-driven), then a link into the shop. Then the Lavori deck, proof, services teaser, story, team (three equal cards), club, hours |
 | Shop (`/shop`) | The entry: two tiles, Hairstyling and Outfit (old `/shop#hairstyle` and `/shop#outfit` links land on the matching tile) |
 | Hairstyling (`/shop/hairstyling`) | The products: category filters, quick add, a picture per product rendered from the real 3D models (static HTML, no 3D needed), the memberships |
-| Outfit (`/shop/outfit`) | The clothing collection, front and back photos. No prices or sizes yet, so nothing to add to the cart |
 | Product pages (`/prodotti/<name>`) | One page per product: the real packshot, "Guarda come si usa" plays the product's own routine as a film (`img/use/<slug>.mp4`, the product unscrews, sprays or pumps by itself, with the steps lighting up), quantity, add to cart, related products. Old `#prodotto/<name>` links redirect here |
+| Clothing (`/shop/outfit`, `/prodotti/<name>`) | Products with `"cat": "outfit"` in `data/catalog.json`. Each page shows the piece on the model, front and back (`img/p/<slug>-a.webp`, `-b.webp`), then the piece alone (`img/capi/`). Sizes are `variants`, all at the same price. A sold-out size moves from `variants` to `soldOut`: the page crosses it out and the server refuses it. **Sizes are provisional until Thomas confirms them** (only "S sold out" on the two plaid long sleeves came from him) |
 | Services (`/servizi`, `/servizi/<name>`) | The price list as a page, plus one page per service with duration, price, how it goes, products to pair, and a booking button |
 | Cart and checkout | Drawer (`#carrello`) and demo checkout (`#checkout`) work on every page and share the same saved cart. **Demo only: no payment, nothing is sent** |
 | Opening status | The header chip is green when the salon is open and red when closed (Europe/Rome, Tuesday to Saturday 10:00 to 19:00); it updates by itself |

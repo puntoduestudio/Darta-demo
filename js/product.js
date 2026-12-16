@@ -8,7 +8,8 @@ if(!root)return;
 const stage=$('#ppStage');
 let p=null,qty=1,vid='';
 
-const defVid=q=>q.variants?(q.variants[1]||q.variants[0]).id:'';
+const clothes=()=>p.cat==='outfit';   // sizes: never preselected, the customer picks one
+const defVid=q=>q.variants&&!clothes()?(q.variants[1]||q.variants[0]).id:'';
 const unit=()=>S.unit(p,vid);
 
 function syncBuy(){
@@ -52,13 +53,28 @@ function useFilm(){
   stage.append(v,ol,b);
 }
 
+/* a piece of clothing: the model turns between front and back (button, swipe), the thumbnails open any photo */
+function views(){
+  const pics=$$('.capo-view',stage),thumbs=$$('#ppViews button');
+  if(!pics.length)return;
+  let cur=0,x0=null;
+  const show=i=>{cur=i;pics.forEach((e,j)=>e.classList.toggle('on',j===i));thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))};
+  const turn=()=>show(cur^1);                                   // photos come in front/back pairs: 0-1 worn, 2-3 the piece alone
+  thumbs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+  $('#ppTurn').addEventListener('click',turn);
+  stage.addEventListener('pointerdown',e=>{x0=e.target.closest('button')?null:e.clientX});
+  stage.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)turn();x0=null});
+  stage.addEventListener('pointercancel',()=>{x0=null});
+}
+
 function bind(){
-  $$('input[name=pv]').forEach(r=>r.addEventListener('change',()=>{vid=r.value;syncBuy()}));
+  $$('input[name=pv]').forEach(r=>r.addEventListener('change',()=>{vid=r.value;const er=$('#ppSizeErr');if(er)er.textContent='';syncBuy()}));
   $('#ppMinus').addEventListener('click',()=>{qty=Math.max(1,qty-1);syncBuy()});
   $('#ppPlus').addEventListener('click',()=>{qty=Math.min(9,qty+1);syncBuy()});
   $('#ppAdd').addEventListener('click',()=>{
+    if(clothes()&&!vid){$('#ppSizeErr').textContent=tr('Scegli la taglia.');$('input[name=pv]:not(:disabled)').focus();return}
     S.add(p.id,vid,qty);
-    D.cart.fly(stage,$('#ppAdd'),$('#ppFallback').src);
+    D.cart.fly(stage,$('#ppAdd'),$('#ppFallback').currentSrc||$('#ppFallback').src);
     const add=$('#ppAdd');$('#ppAddTxt').textContent=tr('Aggiunto');add.classList.add('done');
     setTimeout(()=>{add.classList.remove('done');syncBuy()},1300);
     D.toast(tr('{name} nel carrello',{name:S.lineLabel(p,vid)}),{label:tr('Apri'),fn:()=>D.router.go(D.hash.cart)});
@@ -71,7 +87,7 @@ D.product={
     if(!p)return;
     vid=defVid(p);
     const checked=$('input[name=pv]:checked');if(checked)vid=checked.value;
-    bind();syncBuy();useFilm();
+    bind();syncBuy();useFilm();views();
   }
 };
 })();

@@ -5,7 +5,7 @@
 
 Writes:   shop.html                    -> /shop                the shop entry: two tiles, Hairstyling and Outfit
           shop/hairstyling.html        -> /shop/hairstyling    the products, filters, cart, memberships
-          shop/outfit.html             -> /shop/outfit         the clothing collection (no prices yet)
+          shop/outfit.html             -> /shop/outfit         the clothing collection, each piece opens /prodotti/<slug>
           servizi.html                 -> /servizi
           ordine.html                  -> /ordine
           privacy.html, condizioni.html -> /privacy, /condizioni     legal pages, text in data/legal/<name>.<lang>.html
@@ -80,7 +80,7 @@ CAT_EN = json.loads(read('data/catalog.en.json'))
 SVC_EN = json.loads(read('data/services.en.json'))
 STAMP_RE = re.compile(r'((?:src|href)="/(?:js|css)/[^"?]+)(?:\?v=[0-9a-f]+)?"')      # an asset URL, with or without its ?v= stamp
 INDEX = STAMP_RE.sub(lambda m: m.group(1) + '"', read('index.html'))
-CAT = SVC = PRODUCTS = BYID = CATLABEL = SERVICES = None
+CAT = SVC = PRODUCTS = CLOTHES = BYID = CATLABEL = SERVICES = None
 
 
 def merged(base, over):
@@ -92,7 +92,7 @@ def merged(base, over):
 
 def set_lang(lang):
     """Points the generator at the Italian data or the English data (the Italian files with the translated fields laid on top)."""
-    global LANG, CAT, SVC, PRODUCTS, BYID, CATLABEL, SERVICES
+    global LANG, CAT, SVC, PRODUCTS, CLOTHES, BYID, CATLABEL, SERVICES
     LANG = lang
     CAT, SVC = CAT_IT, SVC_IT
     if lang == 'en':
@@ -101,8 +101,9 @@ def set_lang(lang):
                    products=[merged(p, CAT_EN['products'][p['id']]) for p in CAT_IT['products']])
         SVC = dict(SVC_IT, note=SVC_EN['note'],
                    services=[merged(x, SVC_EN['services'][x['slug']]) for x in SVC_IT['services']])
-    PRODUCTS = CAT['products']
-    BYID = {p['id']: p for p in PRODUCTS}
+    PRODUCTS = [p for p in CAT['products'] if p['cat'] != 'outfit']   # hair and beard
+    CLOTHES = [p for p in CAT['products'] if p['cat'] == 'outfit']    # the collection: sizes are its variants, all at one price
+    BYID = {p['id']: p for p in CAT['products']}
     CATLABEL = {c['id']: c['label'] for c in CAT['cats']}
     SERVICES = SVC['services']
 
@@ -128,7 +129,7 @@ def default_variant(p):
 
 
 def price_text(p):
-    if p.get('variants'):
+    if len({v['price'] for v in p.get('variants', [])}) > 1:
         return tr('da {price}', price=eur(p['variants'][0]['price']))
     return tr('{price} /mese', price=eur(p['price'])) if p.get('recurring') else eur(p['price'])
 
@@ -143,6 +144,9 @@ def kit_saving(p):
 
 
 def related_products(p):
+    if p['cat'] == 'outfit':                                  # with a top the two trousers, with trousers three tops; then the rest
+        trousers = lambda x: x['id'].startswith('pantalone')
+        return sorted((x for x in CLOTHES if x['id'] != p['id']), key=lambda x: trousers(x) == trousers(p))[:3]
     others = [x for x in PRODUCTS if x['id'] != p['id']]
     return ([x for x in others if x['cat'] != p['cat']] + [x for x in others if x['cat'] == p['cat']])[:3]
 
@@ -153,6 +157,8 @@ def thumb(p, w='a'):
 
 def cut(p, small=False):
     """The product cut out on transparency (img/cut/<slug>.webp, 1000 px tall; -m 560 px): what the light pages show."""
+    if p['cat'] == 'outfit':
+        return f"/img/capi/{p['slug']}{'-m' if small else ''}.webp"
     return f"/img/cut/{p['slug']}{'-m' if small else ''}.webp"
 
 
@@ -394,39 +400,25 @@ def hairstyling_page():
                 head_extra=f'\n<link rel="preload" as="image" href="{cut(PRODUCTS[0], True)}" fetchpriority="high">')
 
 
-# The clothing collection: photo front and back and the price in cents (from Thomas, 2 Dec 2026). Order from Thomas, 3 Dec 2026: plaid long sleeves first, cardigan last. No sizes yet, so no cart and no Product markup
-CAPI = [
-    ('longsleeve-quadri-nera', 'Long sleeve nera, maniche a quadri', 2000),
-    ('longsleeve-quadri-bianca', 'Long sleeve bianca, maniche a quadri', 2000),
-    ('coach-jacket', 'Coach jacket nera', 2000),
-    ('tee-vive-feliz', 'T-shirt nera VIVE FELIZ', 1000),
-    ('tee-mas-amor', 'T-shirt bianca MÀS AMOR', 1000),
-    ('tee-grigio', 'T-shirt grigio slavato', 1000),
-    ('tee-nera-usata', 'T-shirt nera effetto usato', 1000),
-    ('longsleeve-stampa', 'Long sleeve nera con stampa', 2000),
-    ('overshirt', 'Overshirt grigio slavato', 2000),
-    ('longsleeve-nera', 'Long sleeve nera', 1800),
-    ('pantalone-bottoni', 'Pantalone balloon nero, bottoni laterali', 2000),
-    ('pantalone-elastico', 'Pantalone balloon nero, vita elastica', 2000),
-    ('cardigan', 'Cardigan grigio antracite in maglia', 2000),
-]
+def has_worn(p):
+    """True when the piece has photos on the model (img/p/<slug>-a and -b). The cardigan has none: its old ones show the black one."""
+    return os.path.exists(os.path.join(ROOT, f'img/p/{p["slug"]}-b.webp'))
 
 
-# Best sellers, from Thomas on 3 Dec 2026: the plaid long sleeves "piacciono un botto" and size S is already sold out in both colours
-BEST = {'longsleeve-quadri-nera', 'longsleeve-quadri-bianca'}
-
-
-def capo(slug, alt, price):
+def capo(p):
+    """A card of the collection: the piece front and back, the whole card opens its page."""
     def pic(name, a, extra=''):
         return (f'<img{extra} src="/img/capi/{name}.webp" srcset="/img/capi/{name}-m.webp 360w, /img/capi/{name}.webp 640w" '
                 f'sizes="(min-width:1100px) 22vw, 46vw" width="640" height="853" loading="lazy" decoding="async" alt="{a}">')
-    back = pic(slug + '-back', '', ' class="look-back" aria-hidden="true"')
-    best = f'<span class="pcard-badge pcard-best">{esc(tr("Best seller"))}</span>' if slug in BEST else ''
-    return f'<li class="capo look"><span class="look-pic">{pic(slug, esc(alt))}{back}{best}</span><p>{esc(alt)}</p><span class="pcard-price num">{esc(eur(price))}</span></li>'
+    back = pic(p['slug'] + '-back', '', ' class="look-back" aria-hidden="true"')
+    best = f'<span class="pcard-badge pcard-best">{esc(tr("Best seller"))}</span>' if p.get('best') else ''
+    return (f'<li class="capo look"><a href="/prodotti/{p["slug"]}"><span class="look-pic">{pic(p["slug"], "")}{back}{best}</span>'
+            f'<span class="capo-name">{esc(p["name"])}</span><span class="capo-buy"><span class="pcard-price num">{esc(price_text(p))}</span>'
+            f'<span class="capo-go">{"Vedi addosso" if has_worn(p) else "Vedi il capo"}{icon("s-arrow")}</span></span></a></li>')
 
 
 def outfit_page():
-    items = '\n          '.join(capo(*c) for c in CAPI)
+    items = '\n          '.join(capo(p) for p in CLOTHES)
     main = f'''<main id="top">
   <section class="sec shop shop-top" aria-labelledby="shopTitle">
     <div class="wrap">
@@ -437,7 +429,7 @@ def outfit_page():
           <h1 class="d h2" id="shopTitle" style="margin-top:1rem"><span class="ln"><span class="rv">Outfit</span></span><span class="ln"><span class="rv" style="--i:1"><em>Darta.</em></span></span></h1>
         </div>
         <div class="shop-side">
-          <p class="lead rv">Tutta la collezione, davanti e dietro. Taglie e acquisto online in arrivo.</p>
+          <p class="lead rv">Apri un capo per vederlo addosso al modello, scegli la taglia e mettilo nel carrello.</p>
           <p class="note rv" style="margin-top:1rem">I capi di abbigliamento si rendono solo se non indossati, senza macchie e con l'etichetta.</p>
         </div>
       </div>
@@ -451,9 +443,9 @@ def outfit_page():
   </section>
 </main>'''
     return page('Outfit, la collezione di abbigliamento | Darta Barber Studio',
-                "La collezione di abbigliamento Darta Barber Studio: coach jacket, t-shirt, long sleeve, cardigan, overshirt e pantaloni, fotografati davanti e dietro, da 10 euro. Taglie in arrivo.",
+                "La collezione di abbigliamento Darta Barber Studio: coach jacket, t-shirt, long sleeve, cardigan, overshirt e pantaloni, da 10 euro. Guardali addosso al modello e scegli la taglia.",
                 'page-shop page-outfit', main, SHOP_SCRIPTS, {'it': '/shop/outfit', 'en': '/en/shop/outfit'},
-                og='/img/capi/gruppo.webp', preload_catalog=False, trail=[('Shop', '/shop'), ('Outfit', None)])
+                og='/img/capi/gruppo.webp', trail=[('Shop', '/shop'), ('Outfit', None)])
 
 
 # ---------------------------------------------------------------- product pages
@@ -474,6 +466,87 @@ def ingredients(p):
                 f'<a class="btn btn-g inci-ask" href="https://wa.me/{WHATSAPP}?text={quote(msg)}" target="_blank" rel="noopener">Chiedi gli ingredienti su WhatsApp</a>')
     return (f'<details class="acc" id="ppInci"><summary>Ingredienti</summary>{key}{body}'
             f'<p class="inci-alt">Allergie o pelle sensibile? Chiamaci prima di ordinare: <a href="tel:+{WHATSAPP}">+39 393 903 1656</a></p></details>')
+
+
+def product_ld(p):
+    """schema.org Product with its offer, shipping and returns."""
+    unit = unit_price(p)
+    return {'@context': 'https://schema.org', '@type': 'Product', 'name': p['name'], 'description': p['desc'], 'sku': p['id'],
+          'image': [ABS(cut(p)), ABS(thumb(p))], 'category': CATLABEL.get(p['cat'], p['cat']),
+          'brand': {'@type': 'Brand', 'name': 'Darta Barber Studio'},
+          'offers': {'@type': 'Offer', 'priceCurrency': 'EUR', 'price': f'{unit / 100:.2f}', 'availability': 'https://schema.org/InStock',
+                     'url': SITE + U(f'/prodotti/{p["slug"]}'), 'seller': {'@id': SALON_ID},
+                     # shipping and returns as written in data/legal/condizioni: 3 EUR in Italy, free from 40 EUR, 14-day returns at the buyer's cost
+                     'shippingDetails': {'@type': 'OfferShippingDetails',
+                                         'shippingRate': {'@type': 'MonetaryAmount', 'value': '0.00' if unit >= 4000 else '3.00', 'currency': 'EUR'},
+                                         'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'IT'}},
+                     'hasMerchantReturnPolicy': {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'IT',
+                                                 'returnPolicyCategory': 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays': 14,
+                                                 'returnMethod': ['https://schema.org/ReturnByMail', 'https://schema.org/ReturnInStore'],
+                                                 'returnFees': 'https://schema.org/ReturnFeesCustomerResponsibility', 'merchantReturnLink': SITE + U('/condizioni')}}}
+
+
+DELIVERY = '<details class="acc"><summary>Consegna e ritiro</summary><p>Ritiro gratuito in salone, Via Gobetti 184, dal marted&igrave; al sabato dalle 10 alle 19. Spedizione in tutta Italia a 3&euro;, gratis sopra i 40&euro;.</p></details>'
+
+
+def capo_page(p):
+    """A piece of the collection: worn by the model front and back (img/p/<slug>-a, -b), then the piece alone, the size, add to cart.
+    A piece without worn photos (no -b file) opens on the piece alone."""
+    slug, name = p['slug'], p['name']
+    worn = has_worn(p)
+    views = ([(f'/img/p/{slug}-a', 900, 1200, 'Addosso, davanti'), (f'/img/p/{slug}-b', 900, 1200, 'Addosso, dietro')] if worn else [])
+    views += [(f'/img/capi/{slug}', 640, 853, 'Il capo, davanti'), (f'/img/capi/{slug}-back', 640, 853, 'Il capo, dietro')]
+    pics = ''.join(
+        f'<img class="capo-view{" on" if i == 0 else ""}"{" id=ppFallback" if i == 0 else ""} src="{u}.webp" srcset="{u}-m.webp {480 if w == 900 else 360}w, {u}.webp {w}w" '
+        f'sizes="(min-width:900px) 44vw, 92vw" width="{w}" height="{h}" alt="{esc(name)}: {esc(tr(label))}" {"fetchpriority=high" if i == 0 else "loading=lazy"} decoding="async">'
+        for i, (u, w, h, label) in enumerate(views))
+    thumbs = ''.join(
+        f'<button type="button" data-view="{i}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{esc(tr(label))}"><img src="{u}-m.webp" alt="" width="72" height="96" decoding="async"></button>'
+        for i, (u, _, _, label) in enumerate(views))
+    best = f'<span class="pcard-badge pdp-badge pcard-best pdp-best">{esc(tr("Best seller"))}</span>' if p.get('best') else ''
+    sizes = ''.join(f'<label><input type="radio" name="pv" value="{x.lower()}" disabled><span>{esc(x)}<span class="sr-only"> {esc(tr("esaurita"))}</span></span></label>' for x in p.get('soldOut', []))
+    sizes += ''.join(f'<label><input type="radio" name="pv" value="{v["id"]}"><span>{esc(v["label"])}</span></label>' for v in p['variants'])
+    ask = quote(tr('Ciao Darta, ho un dubbio sulla taglia: {name}', name=name))
+    more = ''.join(mini(x) for x in related_products(p))
+    main = f'''<main id="top" class="pp" data-slug="{slug}">
+  <div class="wrap">
+    {crumbs(('Shop', '/shop'), ('Outfit', '/shop/outfit'), (name, None))}
+    <div class="pp-grid">
+      <div class="capo-gallery">
+        <div class="capo-stage" id="ppStage">
+          {pics}
+          <button type="button" class="capo-turn" id="ppTurn">{icon("s-turn")}{"Gira il modello" if worn else "Gira il capo"}</button>
+        </div>
+        <div class="capo-thumbs" id="ppViews" role="group" aria-label="Foto del capo">{thumbs}</div>
+      </div>
+      <div class="pp-info">
+        {best}
+        <h1 class="d pdp-h capo-h" id="ppTitle">{esc(name)}</h1>
+        <p class="pdp-tag">{esc(p["tag"])}</p>
+        <p class="pdp-price num" id="ppPrice">{esc(price_text(p))}</p>
+        <p class="pdp-desc">{esc(p["desc"])}</p>
+        <fieldset class="fld capo-sizes" id="ppVars" aria-describedby="ppSizeErr"><legend>Taglia</legend><div class="chips">{sizes}</div><p class="err" id="ppSizeErr" role="alert"></p></fieldset>
+        <div class="buy">
+          <div class="qty lg" role="group" aria-label="Quantit&agrave;">
+            <button type="button" id="ppMinus" aria-label="Meno" disabled>{icon("s-minus")}</button>
+            <output class="num" id="ppQ" aria-live="polite">1</output>
+            <button type="button" id="ppPlus" aria-label="Pi&ugrave;">{icon("s-plus")}</button>
+          </div>
+          <button class="btn btn-p add" id="ppAdd" type="button">{icon("s-bag")}<span id="ppAddTxt" aria-live="polite">{esc(tr("Aggiungi"))} <span class="opt">{esc(tr("al carrello"))}</span> · {eur(p["price"])}</span></button>
+        </div>
+        <details class="acc" open><summary>Dubbi sulla taglia?</summary><p>Scrivici altezza e taglia che porti di solito, ti diciamo quale prendere. <a href="https://wa.me/{WHATSAPP}?text={ask}" target="_blank" rel="noopener">Chiedi su WhatsApp</a></p></details>
+        {DELIVERY}
+        <details class="acc"><summary>Resi</summary><p>Hai 14 giorni per il reso. I capi di abbigliamento si rendono solo se non indossati, senza macchie e con l'etichetta.</p></details>
+      </div>
+    </div>
+    <section class="pp-more" aria-labelledby="ppMoreTitle"><h2 class="h3" id="ppMoreTitle">Abbinalo con</h2><div class="more">{more}</div></section>
+    <p class="note shop-note">Sito in prova: descrizione e taglie da confermare con il salone. Nessun pagamento reale.</p>
+  </div>
+</main>'''
+    return page(f'{name} | Outfit Darta Barber Studio', f'{name}: {p["desc"]}'[:300], 'page-product page-capo', main,
+                ['core.js', 'store.js', 'pay.js', 'cart.js', 'motion.js', 'product.js', 'main.js'],
+                {'it': f'/prodotti/{slug}', 'en': f'/en/products/{slug}'}, og=thumb(p), jsonld=product_ld(p),
+                trail=[('Shop', '/shop'), ('Outfit', '/shop/outfit'), (name, None)])
 
 
 def product_page(p):
@@ -522,7 +595,7 @@ def product_page(p):
         </div>
         <details class="acc" open><summary>Come si usa</summary><ol>{use}</ol></details>
         {ingredients(p)}
-        <details class="acc"><summary>Consegna e ritiro</summary><p>Ritiro gratuito in salone, Via Gobetti 184, dal marted&igrave; al sabato dalle 10 alle 19. Spedizione in tutta Italia a 3&euro;, gratis sopra i 40&euro;.</p></details>
+        {DELIVERY}
         {contains}
       </div>
     </div>
@@ -530,19 +603,7 @@ def product_page(p):
     <p class="note shop-note">Sito in prova: descrizione da confermare con il salone. Nessun pagamento reale.</p>
   </div>
 </main>'''
-    ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': p['name'], 'description': p['desc'], 'sku': p['id'],
-          'image': [ABS(cut(p)), ABS(thumb(p))], 'category': CATLABEL.get(p['cat'], p['cat']),
-          'brand': {'@type': 'Brand', 'name': 'Darta Barber Studio'},
-          'offers': {'@type': 'Offer', 'priceCurrency': 'EUR', 'price': f'{unit / 100:.2f}', 'availability': 'https://schema.org/InStock',
-                     'url': SITE + U(f'/prodotti/{p["slug"]}'), 'seller': {'@id': SALON_ID},
-                     # shipping and returns as written in data/legal/condizioni: 3 EUR in Italy, free from 40 EUR, 14-day returns at the buyer's cost
-                     'shippingDetails': {'@type': 'OfferShippingDetails',
-                                         'shippingRate': {'@type': 'MonetaryAmount', 'value': '0.00' if unit >= 4000 else '3.00', 'currency': 'EUR'},
-                                         'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'IT'}},
-                     'hasMerchantReturnPolicy': {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'IT',
-                                                 'returnPolicyCategory': 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays': 14,
-                                                 'returnMethod': ['https://schema.org/ReturnByMail', 'https://schema.org/ReturnInStore'],
-                                                 'returnFees': 'https://schema.org/ReturnFeesCustomerResponsibility', 'merchantReturnLink': SITE + U('/condizioni')}}}
+    ld = product_ld(p)
     return page(f'{p["name"]} | Shop Darta Barber Studio', f'{p["name"]}: {p["short"]} {p["desc"]}'[:300], 'page-product', main,
                 ['core.js', 'store.js', 'pay.js', 'cart.js', 'motion.js', 'product.js', 'main.js'],
                 {'it': f'/prodotti/{p["slug"]}', 'en': f'/en/products/{p["slug"]}'}, og=thumb(p), jsonld=ld,
@@ -756,12 +817,12 @@ def llms_txt():
     svc = '\n'.join(f'- {x["name"]}: ' + (f'{svc_price(x)}, {x["time"]}.' if x.get('price') is not None else f'{x["time"]}, price not published yet.')
                      + f' {SITE}/en/services/{x["slug"]}' for x in SERVICES)
     prods = '\n'.join(f'- {p["name"]} ({p["size"]}): {eur(unit_price(p))}. {p["short"]} {SITE}/en/products/{p["slug"]}' for p in PRODUCTS)
-    clothes = ', '.join(f'{MAP.get(alt, alt)} {eur(price)}' for _, alt, price in CAPI)
+    clothes = '\n'.join(f'- {p["name"]} (sizes {", ".join(v["label"] for v in p["variants"])}): {price_text(p)}. {p["short"]} {SITE}/en/products/{p["slug"]}' for p in CLOTHES)
     demo = ('\nThis website is still a demo. Product descriptions are still to be confirmed with the salon, and no real payments are taken.\n'
             if DEMO else '')
     out = f'''# Darta Barber Studio
 
-> Barber studio of Thomas D'Attanasio at Via Piero Gobetti 184, 65129 Pescara, Italy, open since 8 November 2025. Haircuts, beards and bleaching, booked through the Darta app. The online shop sells the hair and beard products used in the studio.
+> Barber studio of Thomas D'Attanasio at Via Piero Gobetti 184, 65129 Pescara, Italy, open since 8 November 2025. Haircuts, beards and bleaching, booked through the Darta app. The online shop sells the hair and beard products used in the studio and the Darta clothing collection.
 {demo}
 The site is in Italian ({SITE}/) with an English version ({SITE}/en/).
 
@@ -794,7 +855,11 @@ Free pickup at the studio, Tuesday to Saturday, 10:00 to 19:00. Shipping across 
 
 {SITE}/en/shop/outfit
 
-The Darta clothing collection, photographed front and back: {clothes}. Sizes are not out yet and the clothing is not sold online yet. Clothing can be returned only if unworn, unstained and with its tags.
+The Darta clothing collection, shown on a model front and back:
+
+{clothes}
+
+Clothing can be returned only if unworn, unstained and with its tags.
 '''
     set_lang('it')
     return out
@@ -896,6 +961,8 @@ def build_all():
     out['condizioni.html'] = legal_page('condizioni')
     for p in PRODUCTS:
         out[f'prodotti/{p["slug"]}.html'] = product_page(p)
+    for p in CLOTHES:
+        out[f'prodotti/{p["slug"]}.html'] = capo_page(p)
     for x in SERVICES:
         out[f'servizi/{x["slug"]}.html'] = service_page(x)
     set_lang('en')
@@ -909,6 +976,8 @@ def build_all():
     out['en/terms.html'] = legal_page('condizioni')
     for p in PRODUCTS:
         out[f'en/products/{p["slug"]}.html'] = product_page(p)
+    for p in CLOTHES:
+        out[f'en/products/{p["slug"]}.html'] = capo_page(p)
     for x in SERVICES:
         out[f'en/services/{x["slug"]}.html'] = service_page(x)
     out['js/en.js'] = en_js()

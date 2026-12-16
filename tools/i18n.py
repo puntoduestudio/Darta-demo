@@ -26,8 +26,8 @@ WORD = re.compile(r"[a-zàèéìòù]+", re.I)
 
 
 # Names that stay Italian on purpose on the English pages: the seller's legal name and the Italian data protection authority
-# (the legal pages must name them exactly as registered).
-KEEP_NAMES = ("Darta barber di Thomas D'Attanasio", 'Garante per la protezione dei dati personali')
+# (the legal pages must name them exactly as registered), and the lettering of a t-shirt.
+KEEP_NAMES = ("Darta barber di Thomas D'Attanasio", 'MÀS AMOR', 'Garante per la protezione dei dati personali')
 
 
 def looks_italian(text):
