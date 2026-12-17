@@ -24,7 +24,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Barlow-400.woff2" crossorigin>
 <script>/* set layout flags before first paint: GL corridor, first-visit curtain */(function(d){var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){d.classList.add('gl');try{if(location.pathname.length<2&&!sessionStorage.getItem('darta-seen')&&!location.hash){d.classList.add('intro');sessionStorage.setItem('darta-seen','1')}}catch(e){}}})(document.documentElement)</script>
 <link rel="stylesheet" href="/css/styles.css?v=b5a17964">
-<link rel="stylesheet" href="/css/shop.css?v=60e79ac0">
+<link rel="stylesheet" href="/css/shop.css?v=bdfcb31a">
 <link rel="stylesheet" href="/css/pages.css?v=385221d0">
 </head>
 <body class="page-inner page-order">
@@ -136,14 +136,8 @@
           <label><input type="radio" name="mode" value="pickup" checked><span><svg class="i" aria-hidden="true"><use href="#s-store"/></svg>Ritiro in salone<small>Gratis</small></span></label>
           <label><input type="radio" name="mode" value="ship"><span><svg class="i" aria-hidden="true"><use href="#s-truck"/></svg>Spedizione<small>3&euro;, gratis da 40&euro;</small></span></label>
         </fieldset>
-        <form class="promo" id="promoForm" novalidate>
-          <label for="promoIn">Codice sconto</label>
-          <div><input type="text" id="promoIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prova BENVENUTO10"><button class="btn btn-g" type="submit">Applica</button></div>
-          <p class="promo-msg" id="promoMsg" role="status"></p>
-        </form>
         <dl class="sum">
           <div><dt>Subtotale</dt><dd class="num" id="sumSub"></dd></div>
-          <div id="rowDisc" hidden><dt>Sconto</dt><dd class="num" id="sumDisc"></dd></div>
           <div><dt>Consegna</dt><dd class="num" id="sumShip"></dd></div>
           <div class="tot"><dt>Totale</dt><dd class="num" id="sumTot"></dd></div>
         </dl>
@@ -198,7 +192,7 @@
 <script defer src="/js/core.js?v=e5c7f278"></script>
 <script defer src="/js/store.js?v=4aee907e"></script>
 <script defer src="/js/pay.js?v=20653b06"></script>
-<script defer src="/js/cart.js?v=53a07ea6"></script>
+<script defer src="/js/cart.js?v=2691464c"></script>
 <script defer src="/js/motion.js?v=64437ee6"></script>
 <script defer src="/js/order.js?v=7456faf9"></script>
 <script defer src="/js/main.js?v=4b29db2b"></script>

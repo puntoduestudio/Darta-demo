@@ -3,7 +3,7 @@
 'use strict';
 const D=window.DARTA,{$,$$,el,eur,icon}=D,S=D.store,tr=D.t;
 const WA='393939031656';           // salon number already published on the site
-let lastCoupon=null,justOrdered=false;   // justOrdered: Back after an order must not land on an empty cart
+let justOrdered=false;   // justOrdered: Back after an order must not land on an empty cart
 
 /* ---------- counters ---------- */
 function bump(){
@@ -64,15 +64,7 @@ function render(){
     fill.style.transform=`scaleX(${D.cl(1-t.freeLeft/t.freeFrom,.04,1)})`;
     bar.classList.toggle('full',t.freeLeft===0);
   }
-  // promo + sums
-  if(S.coupon!==lastCoupon){$('#promoIn').value=S.coupon;lastCoupon=S.coupon}
-  const pm=$('#promoMsg');
-  if(!pm.classList.contains('bad')){
-    if(S.coupon){pm.textContent=tr('{label} applicato.',{label:t.couponLabel});pm.className='promo-msg ok'}
-    else{pm.textContent='';pm.className='promo-msg'}
-  }
   $('#sumSub').textContent=eur(t.subtotal);
-  $('#rowDisc').hidden=!t.discount;$('#sumDisc').textContent='−'+eur(t.discount);
   $('#sumShip').textContent=t.ship?(t.shipping?eur(t.shipping):tr('Gratis')):(t.digitalOnly?tr('Digitale'):tr('Ritiro gratis'));
   $('#sumTot').textContent=eur(t.total);
 }
@@ -101,17 +93,6 @@ function bindCart(){
     (nb||(S.lines.length?$('#lines button'):$('#cartShop'))).focus();
   });
   $$('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{S.setMode(r.value);render()}));
-  $('#promoForm').addEventListener('submit',e=>{
-    e.preventDefault();
-    const pm=$('#promoMsg'),v=$('#promoIn').value;
-    const res=S.applyCoupon(v);
-    if(!res.ok){pm.textContent=tr('Codice non valido.');pm.className='promo-msg bad'}
-    else{pm.className='promo-msg'}
-    render();
-    if(res.ok&&!S.coupon){pm.textContent='';pm.className='promo-msg'}
-    if(res.ok&&res.code&&D.A&&!D.reduce())D.A.animate('#sumDisc',{scale:[1.25,1],duration:600,ease:'outElastic(1,.6)'});
-  });
-  $('#promoIn').addEventListener('input',()=>{const pm=$('#promoMsg');if(pm.classList.contains('bad')){pm.textContent='';pm.className='promo-msg';render()}});
   $('#goCheckout').addEventListener('click',()=>D.router.go('#checkout'));
   D.router.reg('carrello',{isOpen:()=>$('#cart').open,open:openCart,close:closeCart});
 }
@@ -176,7 +157,6 @@ function fillCheckout(){
   $('#coModeEdit').hidden=!t.hasPhysical;
   $('#coSum').replaceChildren(...t.items.map(x=>el('li',{},el('span',{text:`${x.l.q} × ${S.lineLabel(x.p,x.l.v)}`}),el('span',{class:'num',text:eur(x.unit*x.l.q)}))));
   $('#coRows').replaceChildren(
-    ...(t.discount?[el('div',{},el('dt',{text:tr('Sconto')}),el('dd',{class:'num',text:'−'+eur(t.discount)}))]:[]),
     ...(t.ship?[el('div',{},el('dt',{text:tr('Spedizione')}),el('dd',{class:'num',text:t.shipping?eur(t.shipping):tr('Gratis')}))]:[]));
   $('#coTot').textContent=eur(t.total);
   applyPayMode('checking',t.total);

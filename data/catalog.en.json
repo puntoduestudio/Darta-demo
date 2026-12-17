@@ -1,9 +1,5 @@
 {
-  "coupons": {
-    "BENVENUTO10": {
-      "label": "Welcome code (10% off products)"
-    }
-  },
+  "coupons": {},
   "cats": {
     "tutti": "All",
     "capelli": "Hair",

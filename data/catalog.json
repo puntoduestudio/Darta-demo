@@ -4,12 +4,7 @@
     "flat": 300,
     "freeFrom": 4000
   },
-  "coupons": {
-    "BENVENUTO10": {
-      "pct": 10,
-      "label": "Benvenuto, 10% sui prodotti"
-    }
-  },
+  "coupons": {},
   "cats": [
     {
       "id": "tutti",

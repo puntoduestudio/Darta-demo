@@ -28,7 +28,7 @@
 <link rel="preload" as="fetch" href="/data/catalog.json" crossorigin="anonymous">
 <script>/* set layout flags before first paint: GL corridor, first-visit curtain */(function(d){var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){d.classList.add('gl');try{if(location.pathname.length<2&&!sessionStorage.getItem('darta-seen')&&!location.hash){d.classList.add('intro');sessionStorage.setItem('darta-seen','1')}}catch(e){}}})(document.documentElement)</script>
 <link rel="stylesheet" href="/css/styles.css?v=b5a17964">
-<link rel="stylesheet" href="/css/shop.css?v=60e79ac0">
+<link rel="stylesheet" href="/css/shop.css?v=bdfcb31a">
 <link rel="stylesheet" href="/css/scenes.css?v=6f79cbce">
 <!--gen:ld--><script type="application/ld+json">{"@context": "https://schema.org", "@type": "HairSalon", "@id": "https://dartabarberstudio.it/#salon", "name": "Darta Barber Studio", "url": "https://dartabarberstudio.it/", "description": "Il barber studio di Thomas D'Attanasio a Pescara. Skin fade, barba e stile in Via Gobetti 184, i prodotti Darta nello shop online. Prenota dall'app.", "image": ["https://dartabarberstudio.it/img/salon.webp", "https://dartabarberstudio.it/img/sign-hd.webp"], "logo": "https://dartabarberstudio.it/img/logo.png", "telephone": "+39 393 903 1656", "address": {"@type": "PostalAddress", "streetAddress": "Via Piero Gobetti 184", "postalCode": "65129", "addressLocality": "Pescara", "addressRegion": "PE", "addressCountry": "IT"}, "areaServed": {"@type": "City", "name": "Pescara"}, "hasMap": "https://www.google.com/maps/dir/?api=1&destination=Via+Piero+Gobetti+184+65129+Pescara", "currenciesAccepted": "EUR", "paymentAccepted": "Carta, contactless", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00"}], "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": "Ingresso accessibile", "value": true}], "founder": {"@type": "Person", "name": "Thomas D'Attanasio"}, "foundingDate": "2025-11-08", "sameAs": ["https://www.instagram.com/darta_barberstudio/", "https://www.tiktok.com/@darta.barber"], "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Servizi", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Capelli", "url": "https://dartabarberstudio.it/servizi/capelli"}, "price": "20.00", "priceCurrency": "EUR"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Barba", "url": "https://dartabarberstudio.it/servizi/barba"}, "price": "20.00", "priceCurrency": "EUR"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Combo", "url": "https://dartabarberstudio.it/servizi/combo"}, "price": "30.00", "priceCurrency": "EUR"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Decolorazione", "url": "https://dartabarberstudio.it/servizi/decolorazione"}}]}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://dartabarberstudio.it/#website", "url": "https://dartabarberstudio.it/", "name": "Darta Barber Studio", "inLanguage": "it", "publisher": {"@id": "https://dartabarberstudio.it/#salon"}}</script><!--/gen:ld-->
 </head>
@@ -314,14 +314,8 @@
           <label><input type="radio" name="mode" value="pickup" checked><span><svg class="i" aria-hidden="true"><use href="#s-store"/></svg>Ritiro in salone<small>Gratis</small></span></label>
           <label><input type="radio" name="mode" value="ship"><span><svg class="i" aria-hidden="true"><use href="#s-truck"/></svg>Spedizione<small>3&euro;, gratis da 40&euro;</small></span></label>
         </fieldset>
-        <form class="promo" id="promoForm" novalidate>
-          <label for="promoIn">Codice sconto</label>
-          <div><input type="text" id="promoIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prova BENVENUTO10"><button class="btn btn-g" type="submit">Applica</button></div>
-          <p class="promo-msg" id="promoMsg" role="status"></p>
-        </form>
         <dl class="sum">
           <div><dt>Subtotale</dt><dd class="num" id="sumSub"></dd></div>
-          <div id="rowDisc" hidden><dt>Sconto</dt><dd class="num" id="sumDisc"></dd></div>
           <div><dt>Consegna</dt><dd class="num" id="sumShip"></dd></div>
           <div class="tot"><dt>Totale</dt><dd class="num" id="sumTot"></dd></div>
         </dl>
@@ -376,7 +370,7 @@
 <script defer src="/js/core.js?v=e5c7f278"></script>
 <script defer src="/js/store.js?v=4aee907e"></script>
 <script defer src="/js/pay.js?v=20653b06"></script>
-<script defer src="/js/cart.js?v=53a07ea6"></script>
+<script defer src="/js/cart.js?v=2691464c"></script>
 <script defer src="/js/motion.js?v=64437ee6"></script>
 <script defer src="/js/shopintro.js?v=0f3bd7ba"></script>
 <script defer src="/js/works.js?v=36f25944"></script>

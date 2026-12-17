@@ -289,15 +289,6 @@ dialog.drawer.out{animation:drOut .17s ease-in forwards}
 .mode input:checked+span{border-color:var(--accent);background:rgba(201,200,195,.08)}
 .mode input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .mode svg{color:var(--accent)}
-.promo label{display:block;font:600 .875rem/1 var(--fb);margin-bottom:.6rem}
-.promo>div{display:flex;gap:8px}
-.promo input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid #45433e;background:var(--bg);color:var(--text);padding:0 1rem;font:500 1rem var(--fb);text-transform:uppercase}
-.promo input::placeholder{text-transform:none;color:#8a857c}
-.promo input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-.promo .btn{min-height:48px;padding:0 1.2em}
-.promo-msg{min-height:1.4em;margin-top:.5rem;font-size:.875rem;color:var(--muted)}
-.promo-msg.ok{color:var(--accent)}
-.promo-msg.bad{color:var(--err)}
 .sum div{display:flex;justify-content:space-between;align-items:baseline;padding:.3rem 0;color:var(--muted)}
 .sum .tot{margin-top:.5rem;padding-top:.9rem;border-top:1px solid var(--line);color:var(--text);font:800 1.9rem/1 var(--fd)}
 .sum dd{font-variant-numeric:tabular-nums}

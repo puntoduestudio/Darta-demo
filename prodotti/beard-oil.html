@@ -26,7 +26,7 @@
 <link rel="preload" as="fetch" href="/data/catalog.json" crossorigin="anonymous">
 <script>/* set layout flags before first paint: GL corridor, first-visit curtain */(function(d){var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){d.classList.add('gl');try{if(location.pathname.length<2&&!sessionStorage.getItem('darta-seen')&&!location.hash){d.classList.add('intro');sessionStorage.setItem('darta-seen','1')}}catch(e){}}})(document.documentElement)</script>
 <link rel="stylesheet" href="/css/styles.css?v=b5a17964">
-<link rel="stylesheet" href="/css/shop.css?v=60e79ac0">
+<link rel="stylesheet" href="/css/shop.css?v=bdfcb31a">
 <link rel="stylesheet" href="/css/pages.css?v=385221d0">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Olio da barba", "description": "Siero nutriente per la barba: poche pompate per ammorbidirla e dare un finish ordinato.", "sku": "olio", "image": ["https://dartabarberstudio.it/img/cut/beard-oil.webp", "https://dartabarberstudio.it/img/p/beard-oil-a.webp"], "category": "Barba", "brand": {"@type": "Brand", "name": "Darta Barber Studio"}, "offers": {"@type": "Offer", "priceCurrency": "EUR", "price": "15.00", "availability": "https://schema.org/InStock", "url": "https://dartabarberstudio.it/prodotti/beard-oil", "seller": {"@id": "https://dartabarberstudio.it/#salon"}, "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "3.00", "currency": "EUR"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "IT"}}, "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "IT", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 14, "returnMethod": ["https://schema.org/ReturnByMail", "https://schema.org/ReturnInStore"], "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility", "merchantReturnLink": "https://dartabarberstudio.it/condizioni"}}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dartabarberstudio.it/"}, {"@type": "ListItem", "position": 2, "name": "Shop", "item": "https://dartabarberstudio.it/shop"}, {"@type": "ListItem", "position": 3, "name": "Hairstyling", "item": "https://dartabarberstudio.it/shop/hairstyling"}, {"@type": "ListItem", "position": 4, "name": "Olio da barba", "item": "https://dartabarberstudio.it/prodotti/beard-oil"}]}</script>
@@ -154,14 +154,8 @@
           <label><input type="radio" name="mode" value="pickup" checked><span><svg class="i" aria-hidden="true"><use href="#s-store"/></svg>Ritiro in salone<small>Gratis</small></span></label>
           <label><input type="radio" name="mode" value="ship"><span><svg class="i" aria-hidden="true"><use href="#s-truck"/></svg>Spedizione<small>3&euro;, gratis da 40&euro;</small></span></label>
         </fieldset>
-        <form class="promo" id="promoForm" novalidate>
-          <label for="promoIn">Codice sconto</label>
-          <div><input type="text" id="promoIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prova BENVENUTO10"><button class="btn btn-g" type="submit">Applica</button></div>
-          <p class="promo-msg" id="promoMsg" role="status"></p>
-        </form>
         <dl class="sum">
           <div><dt>Subtotale</dt><dd class="num" id="sumSub"></dd></div>
-          <div id="rowDisc" hidden><dt>Sconto</dt><dd class="num" id="sumDisc"></dd></div>
           <div><dt>Consegna</dt><dd class="num" id="sumShip"></dd></div>
           <div class="tot"><dt>Totale</dt><dd class="num" id="sumTot"></dd></div>
         </dl>
@@ -216,7 +210,7 @@
 <script defer src="/js/core.js?v=e5c7f278"></script>
 <script defer src="/js/store.js?v=4aee907e"></script>
 <script defer src="/js/pay.js?v=20653b06"></script>
-<script defer src="/js/cart.js?v=53a07ea6"></script>
+<script defer src="/js/cart.js?v=2691464c"></script>
 <script defer src="/js/motion.js?v=64437ee6"></script>
 <script defer src="/js/product.js?v=8417209a"></script>
 <script defer src="/js/main.js?v=4b29db2b"></script>
