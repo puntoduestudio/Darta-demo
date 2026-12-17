@@ -502,7 +502,7 @@ def capo_page(p):
         f'<button type="button" data-view="{i}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{esc(tr(label))}"><img src="{u}-m.webp" alt="" width="72" height="96" decoding="async"></button>'
         for i, (u, _, _, label) in enumerate(views))
     best = f'<span class="pcard-badge pdp-badge pcard-best pdp-best">{esc(tr("Best seller"))}</span>' if p.get('best') and p['variants'] else ''
-    order = ['S', 'M', 'L', 'XL', 'XXL']
+    order = ['S', 'M', 'L', 'XL', 'XXL', '44', '46', '48', '50', '52']
     out = p.get('soldOut', [])
     sizes = ''.join(
         f'<label><input type="radio" name="pv" value="{x.lower()}"{" disabled" if x in out else ""}><span>{x}' + (f'<span class="sr-only"> {esc(tr("esaurita"))}</span>' if x in out else '') + '</span></label>'

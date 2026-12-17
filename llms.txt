@@ -51,10 +51,10 @@ The Darta clothing collection, shown on a model front and back:
 - Washed grey tee (sizes S, M, L, XL): €10. Plain washed grey tee. https://dartabarberstudio.it/en/products/tee-grigio
 - Black distressed tee (sizes S, M, L, XL): €10. Black tee with a worn look. https://dartabarberstudio.it/en/products/tee-nera-usata
 - Black printed long sleeve (sizes S, M, L): €20. Black long sleeve with a Madonna print. https://dartabarberstudio.it/en/products/longsleeve-stampa
-- Washed grey overshirt (sizes S, M, L, XL): €20. Washed grey overshirt, to wear open or closed. https://dartabarberstudio.it/en/products/overshirt
-- Black long sleeve (sizes S, M, L, XL): €18. Black long sleeve without cuffs. https://dartabarberstudio.it/en/products/longsleeve-nera
-- Black balloon trousers, side buttons (sizes S, M, L, XL): €20. Black balloon trousers with side buttons. https://dartabarberstudio.it/en/products/pantalone-bottoni
+- Washed grey overshirt (sizes M, XL): €20. Washed grey overshirt, to wear open or closed. https://dartabarberstudio.it/en/products/overshirt
+- Black long sleeve (sizes M, L, XL): €18. Black long sleeve without cuffs. https://dartabarberstudio.it/en/products/longsleeve-nera
+- Black balloon trousers, side buttons (sizes 44, 46, 48, 52): €20. Black balloon trousers with side buttons. https://dartabarberstudio.it/en/products/pantalone-bottoni
 - Black balloon trousers, elastic waist (sizes S, M, L, XL): €20. Black balloon trousers with an elastic waist. https://dartabarberstudio.it/en/products/pantalone-elastico
-- Black knit cardigan (sizes S, M, L, XL): €20. Black knit cardigan. https://dartabarberstudio.it/en/products/cardigan
+- Black knit cardigan (sizes M, XL): €20. Black knit cardigan. https://dartabarberstudio.it/en/products/cardigan
 
 Clothing can be returned only if unworn, unstained and with its tags.
