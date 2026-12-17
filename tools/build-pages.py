@@ -409,6 +409,8 @@ def capo(p):
                 f'sizes="(min-width:1100px) 22vw, 46vw" width="640" height="853" loading="lazy" decoding="async" alt="{a}">')
     back = pic(p['slug'] + '-back', '', ' class="look-back" aria-hidden="true"')
     best = f'<span class="pcard-badge pcard-best">{esc(tr("Best seller"))}</span>' if p.get('best') else ''
+    if not p['variants']:
+        best = f'<span class="pcard-badge capo-out">{esc(tr("Esaurito"))}</span>'
     return (f'<li class="capo look"><a href="/prodotti/{p["slug"]}"><span class="look-pic">{pic(p["slug"], "")}{back}{best}</span>'
             f'<span class="capo-name">{esc(p["name"])}</span><span class="capo-buy"><span class="pcard-price num">{esc(price_text(p))}</span>'
             f'<span class="capo-go">{"Vedi addosso" if has_worn(p) else "Vedi il capo"}{icon("s-arrow")}</span></span></a></li>')
@@ -470,7 +472,7 @@ def product_ld(p):
     return {'@context': 'https://schema.org', '@type': 'Product', 'name': p['name'], 'description': p['desc'], 'sku': p['id'],
           'image': [ABS(cut(p)), ABS(thumb(p))], 'category': CATLABEL.get(p['cat'], p['cat']),
           'brand': {'@type': 'Brand', 'name': 'Darta Barber Studio'},
-          'offers': {'@type': 'Offer', 'priceCurrency': 'EUR', 'price': f'{unit / 100:.2f}', 'availability': 'https://schema.org/InStock',
+          'offers': {'@type': 'Offer', 'priceCurrency': 'EUR', 'price': f'{unit / 100:.2f}', 'availability': 'https://schema.org/' + ('OutOfStock' if p.get('variants') == [] else 'InStock'),
                      'url': SITE + U(f'/prodotti/{p["slug"]}'), 'seller': {'@id': SALON_ID},
                      # shipping and returns as written in data/legal/condizioni: 3 EUR in Italy, free from 40 EUR, 14-day returns at the buyer's cost
                      'shippingDetails': {'@type': 'OfferShippingDetails',
@@ -499,9 +501,13 @@ def capo_page(p):
     thumbs = ''.join(
         f'<button type="button" data-view="{i}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{esc(tr(label))}"><img src="{u}-m.webp" alt="" width="72" height="96" decoding="async"></button>'
         for i, (u, _, _, label) in enumerate(views))
-    best = f'<span class="pcard-badge pdp-badge pcard-best pdp-best">{esc(tr("Best seller"))}</span>' if p.get('best') else ''
-    sizes = ''.join(f'<label><input type="radio" name="pv" value="{x.lower()}" disabled><span>{esc(x)}<span class="sr-only"> {esc(tr("esaurita"))}</span></span></label>' for x in p.get('soldOut', []))
-    sizes += ''.join(f'<label><input type="radio" name="pv" value="{v["id"]}"><span>{esc(v["label"])}</span></label>' for v in p['variants'])
+    best = f'<span class="pcard-badge pdp-badge pcard-best pdp-best">{esc(tr("Best seller"))}</span>' if p.get('best') and p['variants'] else ''
+    order = ['S', 'M', 'L', 'XL', 'XXL']
+    out = p.get('soldOut', [])
+    sizes = ''.join(
+        f'<label><input type="radio" name="pv" value="{x.lower()}"{" disabled" if x in out else ""}><span>{x}' + (f'<span class="sr-only"> {esc(tr("esaurita"))}</span>' if x in out else '') + '</span></label>'
+        for x in sorted([v['label'] for v in p['variants']] + out, key=order.index))
+    add_label = f'{esc(tr("Aggiungi"))} <span class="opt">{esc(tr("al carrello"))}</span> · {eur(p["price"])}' if p['variants'] else esc(tr('Esaurito'))
     ask = quote(tr('Ciao Darta, ho un dubbio sulla taglia: {name}', name=name))
     more = ''.join(mini(x) for x in related_products(p))
     main = f'''<main id="top" class="pp" data-slug="{slug}">
@@ -528,7 +534,7 @@ def capo_page(p):
             <output class="num" id="ppQ" aria-live="polite">1</output>
             <button type="button" id="ppPlus" aria-label="Pi&ugrave;">{icon("s-plus")}</button>
           </div>
-          <button class="btn btn-p add" id="ppAdd" type="button">{icon("s-bag")}<span id="ppAddTxt" aria-live="polite">{esc(tr("Aggiungi"))} <span class="opt">{esc(tr("al carrello"))}</span> · {eur(p["price"])}</span></button>
+          <button class="btn btn-p add" id="ppAdd" type="button"{"" if p["variants"] else " disabled"}>{icon("s-bag")}<span id="ppAddTxt" aria-live="polite">{add_label}</span></button>
         </div>
         <details class="acc" open><summary>Dubbi sulla taglia?</summary><p>Scrivici altezza e taglia che porti di solito, ti diciamo quale prendere. <a href="https://wa.me/{WHATSAPP}?text={ask}" target="_blank" rel="noopener">Chiedi su WhatsApp</a></p></details>
         {DELIVERY}
@@ -811,7 +817,7 @@ def llms_txt():
     svc = '\n'.join(f'- {x["name"]}: ' + (f'{svc_price(x)}, {x["time"]}.' if x.get('price') is not None else f'{x["time"]}, price not published yet.')
                      + f' {SITE}/en/services/{x["slug"]}' for x in SERVICES)
     prods = '\n'.join(f'- {p["name"]} ({p["size"]}): {eur(unit_price(p))}. {p["short"]} {SITE}/en/products/{p["slug"]}' for p in PRODUCTS)
-    clothes = '\n'.join(f'- {p["name"]} (sizes {", ".join(v["label"] for v in p["variants"])}): {price_text(p)}. {p["short"]} {SITE}/en/products/{p["slug"]}' for p in CLOTHES)
+    clothes = '\n'.join(f'- {p["name"]} ({"sizes " + ", ".join(v["label"] for v in p["variants"]) if p["variants"] else "sold out"}): {price_text(p)}. {p["short"]} {SITE}/en/products/{p["slug"]}' for p in CLOTHES)
     demo = ('\nThis website is still a demo. Product descriptions are still to be confirmed with the salon, and no real payments are taken.\n'
             if DEMO else '')
     out = f'''# Darta Barber Studio

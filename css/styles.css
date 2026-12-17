@@ -290,3 +290,5 @@ dialog[open]{animation:up .45s var(--ease)}
 @media(min-width:1100px){.capi{grid-template-columns:repeat(4,1fr)}}
 .look-sec .cta-row{margin-top:2rem}
 .outfit-hero{display:block;width:100%;height:auto;margin-top:2rem;border-radius:var(--r);background:#fff}
+
+.look-pic .capo-out{top:12px;background:#0b0b0a;color:#f4f1ea}
