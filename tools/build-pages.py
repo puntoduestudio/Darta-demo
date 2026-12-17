@@ -398,7 +398,7 @@ def hairstyling_page():
 
 
 def has_worn(p):
-    """True when the piece has photos on the model (img/p/<slug>-a and -b). The cardigan has none: its old ones show the black one."""
+    """True when the piece has photos on the model (img/p/<slug>-a and -b)."""
     return os.path.exists(os.path.join(ROOT, f'img/p/{p["slug"]}-b.webp'))
 
 
