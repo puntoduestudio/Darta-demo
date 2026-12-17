@@ -51,7 +51,7 @@ test('urls come from the configured site, and the session id placeholder stays l
   assert.equal(params.cancel_url, 'https://shop.example/shop#carrello');
   assert.equal(params.client_reference_id, 'DA-1234AB');
   assert.equal(params.metadata.order_no, 'DA-1234AB');
-  assert.equal(params.expires_at, ctx.now + 3600);
+  assert.equal(params.expires_at, ctx.now + 1800);
 });
 
 test('shipping orders collect an Italian address and add the shipping rate', () => {
@@ -75,7 +75,7 @@ test('a coupon becomes a one-off fixed-amount Stripe coupon with the exact disco
   const q = build({ lines: [{ id: 'wax', v: '', q: 2 }], coupon: 'BENVENUTO10', mode: 'pickup' });
   const c = couponParams(q, ctx.now);
   assert.equal(get(c, 'amount_off'), '400');
-  assert.equal(get(c, 'redeem_by'), String(ctx.now + 4200)); // dies shortly after the session does
+  assert.equal(get(c, 'redeem_by'), String(ctx.now + 2400)); // dies 10 minutes after the 30-minute session does
   assert.equal(get(c, 'currency'), 'eur');
   assert.equal(get(c, 'duration'), 'once');
   assert.equal(get(c, 'max_redemptions'), '1');

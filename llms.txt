@@ -2,8 +2,6 @@
 
 > Barber studio of Thomas D'Attanasio at Via Piero Gobetti 184, 65129 Pescara, Italy, open since 8 November 2025. Haircuts, beards and bleaching, booked through the Darta app. The online shop sells the hair and beard products used in the studio and the Darta clothing collection.
 
-This website is still a demo. Product descriptions are still to be confirmed with the salon, and no real payments are taken.
-
 The site is in Italian (https://dartabarberstudio.it/) with an English version (https://dartabarberstudio.it/en/).
 
 ## Salon

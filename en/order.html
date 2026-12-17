@@ -6,7 +6,6 @@
 <title>Your order | Darta Barber Studio</title>
 <meta name="description" content="Confirmation of your order at Darta Barber Studio.">
 <meta name="robots" content="noindex">
-<meta name="darta-demo" content="1">
 <meta name="theme-color" content="#0b0b0a">
 <link rel="canonical" href="https://dartabarberstudio.it/en/order">
 <link rel="alternate" hreflang="it" href="https://dartabarberstudio.it/ordine">
@@ -25,7 +24,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Barlow-400.woff2" crossorigin>
 <script>/* set layout flags before first paint: GL corridor, first-visit curtain */(function(d){var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){d.classList.add('gl');try{if(location.pathname.length<2&&!sessionStorage.getItem('darta-seen')&&!location.hash){d.classList.add('intro');sessionStorage.setItem('darta-seen','1')}}catch(e){}}})(document.documentElement)</script>
 <link rel="stylesheet" href="/css/styles.css?v=0000c24c">
-<link rel="stylesheet" href="/css/shop.css?v=fd1a30c7">
+<link rel="stylesheet" href="/css/shop.css?v=60e79ac0">
 <link rel="stylesheet" href="/css/pages.css?v=385221d0">
 </head>
 <body class="page-inner page-order">
@@ -149,7 +148,7 @@
           <div class="tot"><dt>Total</dt><dd class="num" id="sumTot"></dd></div>
         </dl>
         <button class="btn btn-p" id="goCheckout" type="button">Go to checkout<svg class="i" aria-hidden="true"><use href="#s-arrow"/></svg></button>
-        <p class="demo-note">Demo: no real payment. Your cart stays saved on this device.</p>
+        <p class="demo-note">Your cart stays saved on this device.</p>
       </div>
     </div>
   </div>
@@ -177,6 +176,7 @@
       <p class="demo-note" id="coLiveNote" hidden>You pay securely on Stripe with a card, Apple Pay or Google Pay. You enter your name, phone and address there, and we never see your card details.</p>
       <p class="demo-note co-legal">By paying you accept the <a href="/en/terms" target="_blank">Terms of sale</a>. How we use your data: <a href="/en/privacy" target="_blank">Privacy policy</a></p>
       <p class="err" id="coPayErr" role="alert" hidden></p>
+      <div id="coHuman"></div>
       <button class="btn btn-p" type="submit" id="coSubmit"><svg class="i" aria-hidden="true"><use href="#s-check"/></svg><span id="coSubmitTxt">Confirm order</span></button>
     </form>
     <div id="coDone" hidden>
@@ -194,12 +194,12 @@
 </dialog>
 
 
-<script defer src="/js/en.js?v=b0ab1ef1"></script>
+<script defer src="/js/en.js?v=f6185767"></script>
 <script defer src="/js/vendor/anime.umd.min.js?v=99b376c4"></script>
 <script defer src="/js/core.js?v=e5c7f278"></script>
 <script defer src="/js/store.js?v=95e81d00"></script>
-<script defer src="/js/pay.js?v=c0b6419f"></script>
-<script defer src="/js/cart.js?v=d5f115fa"></script>
+<script defer src="/js/pay.js?v=20653b06"></script>
+<script defer src="/js/cart.js?v=8dca9513"></script>
 <script defer src="/js/motion.js?v=64437ee6"></script>
 <script defer src="/js/order.js?v=7456faf9"></script>
 <script defer src="/js/main.js?v=4b29db2b"></script>

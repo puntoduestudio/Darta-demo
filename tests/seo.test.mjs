@@ -18,7 +18,8 @@ test('every page except the order page is open to search engines and points its 
     const html = read(file);
     const order = /(^|\/)(ordine|order)\.html$/.test(file);
     assert.equal(/<meta name="robots" content="noindex">/.test(html), order, `${file}: noindex belongs on the order page only`);
-    assert.match(html, /<meta name="darta-demo" content="1">/, `${file}: the darta-demo marker is gone`);
+    assert.ok(!html.includes('name="darta-demo"'), `${file}: still marked as a demo (pretend checkout)`);
+    assert.ok(!/Nessun pagamento reale|Sito in prova/.test(html), `${file}: demo wording left on a live page`);
     assert.ok(!html.includes('darta-demo.netlify.app'), `${file}: still points at the old Netlify domain`);
     const canon = /<link rel="canonical" href="([^"]+)">/.exec(html);
     assert.ok(canon, `${file}: no canonical`);

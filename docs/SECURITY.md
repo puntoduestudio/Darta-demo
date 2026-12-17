@@ -50,7 +50,7 @@ A read-only security review of the Stripe integration (3 Supabase Edge Functions
 
 | # | Finding | Outcome |
 |---|---|---|
-| 1 HIGH | Origin check is not authentication; no rate limit; 0.50 EUR minimum invites card testing | Per-visitor and global rate limits in Postgres (IP stored only as a hash), minimum order 5 EUR. **Still open:** Turnstile before real traffic |
+| 1 HIGH | Origin check is not authentication; no rate limit; 0.50 EUR minimum invites card testing | Per-visitor and global rate limits in Postgres (IP stored only as a hash), minimum order 5 EUR. Cloudflare Turnstile on every checkout (12 Dec 2026, branch `claude/darta-go-live`): verified server-side before any Stripe call, fail closed, and "live" requires its keys |
 | 2 HIGH | Customers could pay while the webhook secret was missing (order never recorded) | "Live" now requires `STRIPE_WEBHOOK_SECRET` as well; webhook alerts and a weekly reconciliation are in `PAYMENTS.md` |
 | 3 MED | Demo fallback could pass for a real confirmation | Demo mode only with `<meta name="darta-demo">`; heading says "Ordine di prova"; without the meta, "payments off" is an error state |
 | 4 MED | Webhook answered 500 for sessions that are not Darta's | Acknowledged with 200 and ignored |

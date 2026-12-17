@@ -2,7 +2,7 @@
 import type { PlanQuote, Quote } from './pricing.ts';
 import type { Param } from './stripe-api.ts';
 
-const SESSION_LIFETIME_S = 3600;
+const SESSION_LIFETIME_S = 1800;   // Stripe's minimum: a session left open is a window for card testing on Stripe's page
 const SALON = 'Via Gobetti 184, Pescara';
 
 // what the customer reads on Stripe's page, per language

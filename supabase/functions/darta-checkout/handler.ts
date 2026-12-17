@@ -25,6 +25,15 @@ export interface CheckoutDeps {
   rateLimit: (bucket: string, windowS: number, max: number) => Promise<boolean>;
   nowSeconds: () => number;
   random: (n: number) => Uint8Array;
+  /** Cloudflare Turnstile's verdict on a token (the raw siteverify answer). Throws if Cloudflare cannot be reached. */
+  siteverify: (token: string) => Promise<any>;
+}
+
+/** A token passes only if Cloudflare says so, for this shop's own pages and for the checkout action. */
+export function humanPassed(verdict: any, origins: string[]): boolean {
+  if (!verdict || verdict.success !== true || verdict.action !== 'checkout') return false;
+  const hosts = origins.map((o) => { try { return new URL(o).hostname; } catch { return ''; } });
+  return typeof verdict.hostname === 'string' && hosts.includes(verdict.hostname);
 }
 
 export function newOrderNo(bytes: Uint8Array): string {
@@ -50,14 +59,16 @@ export async function handleCheckout(req: Request, deps: CheckoutDeps): Promise<
   const secretKey = env('STRIPE_SECRET_KEY');
   const siteUrl = (env('SITE_URL') ?? '').replace(/\/+$/, '');
   // "Live" needs the webhook secret too: without it customers could pay and the salon would never hear about it.
-  const live = Boolean(secretKey && siteUrl && env('STRIPE_WEBHOOK_SECRET'));
+  const captchaKey = env('TURNSTILE_SITE_KEY');
+  // ... and the bot check: without it anyone could use the checkout to test stolen cards, and the salon pays the fees and disputes.
+  const live = Boolean(secretKey && siteUrl && env('STRIPE_WEBHOOK_SECRET') && env('TURNSTILE_SECRET_KEY') && captchaKey);
   const send = (status: number, body?: unknown) => reply(req, origins, METHODS, status, body);
 
   if (req.method === 'OPTIONS') return send(204);
   if (req.method === 'GET') {
     // The probe says only whether real payments are on, so any page may read it. Before the keys are set this is
     // what lets the shop find out the server is there but payments are off.
-    const res = send(200, { live });
+    const res = send(200, live ? { live, captcha: captchaKey } : { live });
     res.headers.set('Access-Control-Allow-Origin', '*');
     return res;
   }
@@ -81,6 +92,14 @@ export async function handleCheckout(req: Request, deps: CheckoutDeps): Promise<
   if (isPlan && env('DARTA_PLANS_ON') !== '1') return send(403, { error: 'plans_off' });
   const parsed = isPlan ? parsePlan(body) : parseCart(body);
   if (!parsed.ok) return send(400, { error: parsed.error });
+
+  // A person, not a script: checked before anything costs a Stripe call. Cloudflare unreachable = no sale (fail closed).
+  const token = (body as Record<string, unknown>).human;
+  let human = false;
+  if (typeof token === 'string' && token.length >= 10 && token.length <= 2048) {
+    try { human = humanPassed(await deps.siteverify(token), origins); } catch (err) { console.error('bot check unavailable', String(err)); }
+  }
+  if (!human) return send(403, { error: 'bot_check' });
 
   let catalog: Catalog;
   try { catalog = await deps.loadCatalog(parsed.value.lang); } catch (err) {

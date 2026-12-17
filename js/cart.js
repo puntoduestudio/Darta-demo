@@ -148,12 +148,13 @@ let payMode='checking';   // 'checking' | 'demo' | 'live' | 'unknown' (server di
 function applyPayMode(m,total){
   payMode=m;
   const f=$('#coForm'),btn=$('#coSubmit'),err=$('#coPayErr'),demoNote=$('#coDemoNote'),liveNote=$('#coLiveNote');   // the notes are missing on a page cached with older markup
-  f.classList.toggle('co-live',m==='live'||m==='unknown');   // unknown: no point asking for details we cannot use
+  f.classList.toggle('co-live',m!=='demo'&&m!=='checking');   // unknown: no point asking for details we cannot use
   if(demoNote)demoNote.hidden=m!=='demo';
   if(liveNote)liveNote.hidden=m!=='live';
-  btn.disabled=m==='checking'||m==='unknown';
-  if(err){err.hidden=m!=='unknown';if(m==='unknown')err.textContent=D.pay.message(null)}
-  $('#coSubmitTxt').textContent=m==='live'?tr('Paga · {amount}',{amount:eur(total)}):m==='checking'?tr('Un attimo…'):m==='unknown'?tr('Pagamento non disponibile'):tr('Conferma ordine · {amount}',{amount:eur(total)});
+  const off=m!=='live'&&m!=='demo'&&m!=='checking';   // anything unexpected counts as payments off, never as a pretend order
+  btn.disabled=m==='checking'||off;
+  if(err){err.hidden=!off;if(off)err.textContent=D.pay?D.pay.message(null):tr('Non riesco ad aprire il pagamento. Riprova tra poco o scrivici su WhatsApp.')}
+  $('#coSubmitTxt').textContent=m==='live'?tr('Paga · {amount}',{amount:eur(total)}):m==='checking'?tr('Un attimo…'):m==='demo'?tr('Conferma ordine · {amount}',{amount:eur(total)}):tr('Pagamento non disponibile');
 }
 async function payNow(){
   const btn=$('#coSubmit'),err=$('#coPayErr'),t=S.totals();
@@ -179,7 +180,7 @@ function fillCheckout(){
     ...(t.ship?[el('div',{},el('dt',{text:tr('Spedizione')}),el('dd',{class:'num',text:t.shipping?eur(t.shipping):tr('Gratis')}))]:[]));
   $('#coTot').textContent=eur(t.total);
   applyPayMode('checking',t.total);
-  (D.pay?D.pay.mode():Promise.resolve('demo')).then(m=>applyPayMode(m,S.totals().total));
+  (D.pay?D.pay.mode():Promise.resolve('unknown'))   /* pay.js missing (blocked, failed to load): never fall back to the demo order */.then(m=>applyPayMode(m,S.totals().total));
   ['coName','coEmail','coPhone','coAddr','coCap','coCity'].forEach(id=>showErr(id,''));
 }
 function openCheckout(){

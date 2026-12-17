@@ -139,7 +139,6 @@
   "Consegna": "Delivery",
   "Totale": "Total",
   "Vai al checkout": "Go to checkout",
-  "Demo: nessun pagamento reale. Il carrello resta salvato su questo dispositivo.": "Demo: no real payment. Your cart stays saved on this device.",
   "Chiudi checkout": "Close checkout",
   "Modifica": "Edit",
   "Nome e cognome": "Full name",
@@ -156,7 +155,6 @@
   "Torna al sito": "Back to the site",
   "Percorso": "Breadcrumb",
   "Filtra per categoria": "Filter by category",
-  "Sito in prova: descrizioni da confermare con il salone. Nessun pagamento reale.": "Trial site: descriptions still to be confirmed with the studio. No real payments.",
   "Importo": "Amount",
   "Trascina per ruotare": "Drag to rotate",
   "Ruota a sinistra": "Rotate left",
@@ -180,7 +178,6 @@
   "Ciao Darta, mi mandate la lista ingredienti (INCI) di {name} {size}?": "Hi Darta, could you send me the ingredient list (INCI) for {name} {size}?",
   "Consegna e ritiro": "Delivery and pickup",
   "Abbinalo con": "Pair it with",
-  "Sito in prova: descrizione da confermare con il salone. Nessun pagamento reale.": "Trial site: description still to be confirmed with the studio. No real payments.",
   "Ordine": "Order",
   "/ Il tuo ordine": "/ Your order",
   "Controllo il pagamento…": "Checking the payment…",
@@ -449,5 +446,7 @@
   "Ciao Darta, ho un dubbio sulla taglia: {name}": "Hi Darta, I'm not sure about the size: {name}",
   "Resi": "Returns",
   "Hai 14 giorni per il reso. I capi di abbigliamento si rendono solo se non indossati, senza macchie e con l'etichetta.": "You have 14 days to return it. Clothing can be returned only if unworn, unstained and with its tags.",
-  "Sito in prova: descrizione e taglie da confermare con il salone. Nessun pagamento reale.": "Trial site: description and sizes still to be confirmed with the studio. No real payments."
+  "Il carrello resta salvato su questo dispositivo.": "Your cart stays saved on this device.",
+  "Non riusciamo a verificare che sei una persona. Ricarica la pagina e riprova.": "We couldn't confirm you're a person. Reload the page and try again.",
+  "Spunta la casella qui sotto per continuare.": "Tick the box below to continue."
 }

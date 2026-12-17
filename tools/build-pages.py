@@ -227,8 +227,7 @@ def page(title, desc, body_class, main, scripts, urls, og=None, jsonld=None, pre
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-{robots}<meta name="darta-demo" content="1">
-<meta name="theme-color" content="#0b0b0a">
+{robots}<meta name="theme-color" content="#0b0b0a">
 <link rel="canonical" href="{SITE}{urls[LANG]}">
 {alternates(urls)}
 <meta property="og:type" content="website">
@@ -324,7 +323,6 @@ def card(p, i):
 
 
 PERKS = (f'<ul class="perks"><li>{icon("s-store")}Ritiro gratis in salone</li><li>{icon("s-truck")}Spedizione gratis da 40&euro;</li></ul>')
-DEMO_NOTE = "Sito in prova: descrizioni da confermare con il salone. Nessun pagamento reale."
 SHOP_SCRIPTS = ['core.js', 'store.js', 'pay.js', 'cart.js', 'motion.js', 'main.js']   # every shop page has the cart and the checkout
 
 
@@ -386,7 +384,6 @@ def hairstyling_page():
 {cards}
       </div>
       {other_shop('/shop/outfit', 'Guarda la collezione Outfit')}
-      <p class="note shop-note">{DEMO_NOTE}</p>
     </div>
   </section>
   {plans_html()}
@@ -438,7 +435,6 @@ def outfit_page():
           {items}
       </ul>
       {other_shop('/shop/hairstyling', 'Vai ai prodotti per capelli e barba')}
-      <p class="note shop-note">{DEMO_NOTE}</p>
     </div>
   </section>
 </main>'''
@@ -540,7 +536,6 @@ def capo_page(p):
       </div>
     </div>
     <section class="pp-more" aria-labelledby="ppMoreTitle"><h2 class="h3" id="ppMoreTitle">Abbinalo con</h2><div class="more">{more}</div></section>
-    <p class="note shop-note">Sito in prova: descrizione e taglie da confermare con il salone. Nessun pagamento reale.</p>
   </div>
 </main>'''
     return page(f'{name} | Outfit Darta Barber Studio', f'{name}: {p["desc"]}'[:300], 'page-product page-capo', main,
@@ -600,7 +595,6 @@ def product_page(p):
       </div>
     </div>
     <section class="pp-more" aria-labelledby="ppMoreTitle"><h2 class="h3" id="ppMoreTitle">Abbinalo con</h2><div class="more">{more}</div></section>
-    <p class="note shop-note">Sito in prova: descrizione da confermare con il salone. Nessun pagamento reale.</p>
   </div>
 </main>'''
     ld = product_ld(p)
@@ -770,7 +764,7 @@ BOOKING = {'ios': 'https://apps.apple.com/it/app/darta-barber-studio-app/id67550
            'android': 'https://play.google.com/store/apps/details?id=dartabarberstudioapp.digitalevolutionitalia.it'}
 MAPS = 'https://www.google.com/maps/dir/?api=1&destination=Via+Piero+Gobetti+184+65129+Pescara'
 HOME_DESC = "Il barber studio di Thomas D'Attanasio a Pescara. Skin fade, barba e stile in Via Gobetti 184, i prodotti Darta nello shop online. Prenota dall'app."
-DEMO = True   # the site is a demo: descriptions to confirm, no real payments. False at go-live (llms.txt stops saying so)
+DEMO = False   # the site is a demo: descriptions to confirm, no real payments. False at go-live (llms.txt stops saying so)
 
 
 def salon_ld():
