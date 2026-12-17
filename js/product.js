@@ -17,7 +17,7 @@ function syncBuy(){
   $('#ppPrice').textContent=p.recurring?tr('{price} /mese',{price:eur(unit())}):eur(unit());
   $('#ppQ').textContent=qty;
   $('#ppAddTxt').replaceChildren(tr('Aggiungi'),el('span',{class:'opt',text:' '+tr('al carrello')}),` · ${eur(unit()*qty)}`);
-  $('#ppMinus').disabled=qty<=1;$('#ppPlus').disabled=qty>=9;
+  $('#ppMinus').disabled=qty<=1;$('#ppPlus').disabled=qty>=S.max(p,vid);
 }
 
 /* captions that follow the film: one step lights up at a time ([from, to, caption] as shares of the film's length, timed on each film) */
@@ -69,9 +69,9 @@ function views(){
 }
 
 function bind(){
-  $$('input[name=pv]').forEach(r=>r.addEventListener('change',()=>{vid=r.value;const er=$('#ppSizeErr');if(er)er.textContent='';syncBuy()}));
+  $$('input[name=pv]').forEach(r=>r.addEventListener('change',()=>{vid=r.value;qty=Math.min(qty,S.max(p,vid));const er=$('#ppSizeErr');if(er)er.textContent='';syncBuy()}));
   $('#ppMinus').addEventListener('click',()=>{qty=Math.max(1,qty-1);syncBuy()});
-  $('#ppPlus').addEventListener('click',()=>{qty=Math.min(9,qty+1);syncBuy()});
+  $('#ppPlus').addEventListener('click',()=>{qty=Math.min(S.max(p,vid),qty+1);syncBuy()});
   $('#ppAdd').addEventListener('click',()=>{
     if(clothes()&&!vid){$('#ppSizeErr').textContent=tr('Scegli la taglia.');$('input[name=pv]:not(:disabled)').focus();return}
     S.add(p.id,vid,qty);

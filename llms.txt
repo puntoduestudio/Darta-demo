@@ -47,10 +47,10 @@ The Darta clothing collection, shown on a model front and back:
 - White long sleeve, plaid sleeves (sizes S, M, XL): €20. White top with plaid sleeves showing underneath. https://dartabarberstudio.it/en/products/longsleeve-quadri-bianca
 - Black coach jacket (sizes XL, XXL): €20. Black jacket with lettering on the sleeves. https://dartabarberstudio.it/en/products/coach-jacket
 - Black VIVE FELIZ tee (sizes M, L): €10. Black tee with lettering on the back. https://dartabarberstudio.it/en/products/tee-vive-feliz
-- White MÀS AMOR tee (sizes S, M, L, XL): €10. White tee with red lettering on the back. https://dartabarberstudio.it/en/products/tee-mas-amor
+- White MÀS AMOR tee (sizes M, XL): €10. White tee with red lettering on the back. https://dartabarberstudio.it/en/products/tee-mas-amor
 - Washed grey tee (sizes S, M, L, XL): €10. Plain washed grey tee. https://dartabarberstudio.it/en/products/tee-grigio
 - Black distressed tee (sizes S, M, L, XL): €10. Black tee with a worn look. https://dartabarberstudio.it/en/products/tee-nera-usata
-- Black printed long sleeve (sizes S, M, L, XL): €20. Black long sleeve with a Madonna print. https://dartabarberstudio.it/en/products/longsleeve-stampa
+- Black printed long sleeve (sizes S, M, L): €20. Black long sleeve with a Madonna print. https://dartabarberstudio.it/en/products/longsleeve-stampa
 - Washed grey overshirt (sizes S, M, L, XL): €20. Washed grey overshirt, to wear open or closed. https://dartabarberstudio.it/en/products/overshirt
 - Black long sleeve (sizes S, M, L, XL): €18. Black long sleeve without cuffs. https://dartabarberstudio.it/en/products/longsleeve-nera
 - Black balloon trousers, side buttons (sizes S, M, L, XL): €20. Black balloon trousers with side buttons. https://dartabarberstudio.it/en/products/pantalone-bottoni

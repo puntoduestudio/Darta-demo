@@ -40,7 +40,7 @@ function lineEl(x){
       el('div',{class:'qty','role':'group','aria-label':tr('Quantità {name}',{name})},
         el('button',{type:'button','data-act':'dec','aria-label':tr('Meno {name}',{name})},icon('s-minus')),
         el('output',{class:'num','aria-live':'polite',text:l.q}),
-        el('button',{type:'button','data-act':'inc','aria-label':tr('Più {name}',{name}),disabled:l.q>=9},icon('s-plus')))),
+        el('button',{type:'button','data-act':'inc','aria-label':tr('Più {name}',{name}),disabled:l.q>=S.max(p,l.v)},icon('s-plus')))),
     el('div',{class:'line-end'},el('span',{class:'num',text:eur(unit*l.q)}),el('button',{type:'button',class:'rm','data-act':'rm','aria-label':tr('Rimuovi {name}',{name}),text:tr('Rimuovi')})));
 }
 function render(){

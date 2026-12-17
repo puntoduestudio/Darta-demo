@@ -33,6 +33,8 @@ D.store={
 
   variant(p,vid){return p.variants?(p.variants.find(v=>v.id===vid)||p.variants[1]||p.variants[0]):null},
   unit(p,vid){const v=this.variant(p,vid);return v?v.price:p.price},
+  /** How many of this one a cart can hold: the pieces the salon has (variant `stock`), or 9 when it did not say. */
+  max(p,vid){const v=p.variants&&p.variants.find(x=>x.id===vid);return Math.min(MAXQ,v&&v.stock||MAXQ)},
   key(id,vid){return vid?id+':'+vid:id},
   lineLabel(p,vid){const v=this.variant(p,vid);return v?`${p.name} ${v.label}`:p.name},
 
@@ -42,12 +44,13 @@ D.store={
     else vid='';
     const k=this.key(id,vid),l=this.lines.find(x=>x.k===k);
     if(!l&&this.lines.length>=MAXLINES)return;
-    if(l)l.q=Math.min(MAXQ,l.q+q);else this.lines.push({k,id,v:vid||'',q:Math.min(MAXQ,q)});
+    const max=this.max(p,vid);
+    if(l)l.q=Math.min(max,l.q+q);else this.lines.push({k,id,v:vid||'',q:Math.min(max,q)});
     this.save();this.emit();
   },
   setQty(k,q){
     const l=this.lines.find(x=>x.k===k);if(!l)return;
-    if(q<=0)this.lines=this.lines.filter(x=>x!==l);else l.q=Math.min(MAXQ,q);
+    if(q<=0)this.lines=this.lines.filter(x=>x!==l);else l.q=Math.min(this.max(this.byId[l.id],l.v),q);
     this.save();this.emit();
   },
   remove(k){this.lines=this.lines.filter(x=>x.k!==k);this.save();this.emit()},
@@ -90,8 +93,8 @@ D.store={
         const p=this.byId[l.id];
         return p&&Number.isInteger(l.q)&&l.q>0&&l.q<=MAXQ&&(p.variants?!!p.variants.find(x=>x.id===l.v):!l.v);
       }).reduce((acc,l)=>{
-        const k=this.key(l.id,l.v),dup=acc.find(x=>x.k===k);   // merge duplicate saved lines
-        if(dup)dup.q=Math.min(MAXQ,dup.q+l.q);else acc.push({k,id:l.id,v:l.v||'',q:l.q});
+        const k=this.key(l.id,l.v),max=this.max(this.byId[l.id],l.v),dup=acc.find(x=>x.k===k);   // merge duplicate saved lines
+        if(dup)dup.q=Math.min(max,dup.q+l.q);else acc.push({k,id:l.id,v:l.v||'',q:Math.min(max,l.q)});
         return acc;
       },[]).slice(0,MAXLINES);
       this.coupon=this.catalog.coupons[v.coupon]?v.coupon:'';
