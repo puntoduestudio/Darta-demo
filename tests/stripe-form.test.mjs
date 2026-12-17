@@ -111,3 +111,8 @@ test('English checkout: Stripe locale, English return links, English texts', () 
   assert.equal(it.success_url, 'https://shop.example/ordine?s={CHECKOUT_SESSION_ID}');
   assert.equal(it.metadata.lang, 'it');
 });
+
+test('every card payment asks the bank to confirm the customer (3D Secure)', () => {
+  const q = build({ lines: [{ id: 'wax', v: '', q: 1 }], coupon: '', mode: 'pickup' });
+  assert.equal(get(sessionParams(q, ctx), 'payment_method_options[card][request_three_d_secure]'), 'any');
+});

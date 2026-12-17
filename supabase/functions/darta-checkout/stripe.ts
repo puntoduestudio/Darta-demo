@@ -64,6 +64,9 @@ export function sessionParams(q: Quote, ctx: SessionContext) {
     expires_at: ctx.now + SESSION_LIFETIME_S,
     billing_address_collection: 'auto',
     phone_number_collection: { enabled: true },
+    // Ask the customer's bank to confirm every card (3D Secure): a stolen number alone cannot pay. It replaces the Radar CVC rule,
+    // which needs a paid Radar plan (17 Dec 2026).
+    payment_method_options: { card: { request_three_d_secure: 'any' } },
     line_items: q.items.map((i) => ({
       quantity: i.q,
       price_data: {
