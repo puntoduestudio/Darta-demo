@@ -482,7 +482,7 @@ def product_ld(p):
                                                  'returnFees': 'https://schema.org/ReturnFeesCustomerResponsibility', 'merchantReturnLink': SITE + U('/condizioni')}}}
 
 
-DELIVERY = '<details class="acc"><summary>Consegna e ritiro</summary><p>Ritiro gratuito in salone, Via Gobetti 184, dal marted&igrave; al sabato dalle 10 alle 19. Spedizione in tutta Italia a 3&euro;, gratis sopra i 40&euro;.</p></details>'
+DELIVERY = '<details class="acc"><summary>Consegna e ritiro</summary><p>Ritiro gratuito in salone, Via Gobetti 184, dal marted&igrave; al sabato dalle 10 alle 19. Spedizione in tutta Italia a 3&euro;, gratis sopra i 40&euro;. Di solito il pacco arriva in 2-4 giorni lavorativi.</p></details>'
 
 
 def capo_page(p):
