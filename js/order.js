@@ -27,7 +27,7 @@ function gifts(o){
     const msg=tr('Ti regalo una gift card Darta Barber Studio da {value}. Codice: {code}. Mostralo in salone, Via Gobetti 184, Pescara. Vale 12 mesi.',{value,code});
     return el('div',{class:'gift'},
       el('div',{class:'gcard'},el('span',{class:'gcard-t',text:'Gift card'}),el('span',{class:'gcard-v num',text:value}),
-        el('img',{class:'gcard-logo',src:'/img/logo-darta.webp',alt:'Darta Barber Studio',width:950,height:411}),el('span',{class:'gcard-c num',text:code})),
+        el('span',{class:'gcard-logo',role:'img','aria-label':'Darta Barber Studio'}),el('span',{class:'gcard-c num',text:code})),
       el('div',{class:'cta-row'},el('a',{class:'btn btn-p',href:`https://wa.me/?text=${encodeURIComponent(msg)}`,target:'_blank',rel:'noopener noreferrer',text:tr('Manda su WhatsApp')}),copy));
   }));
 }
