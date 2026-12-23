@@ -116,3 +116,12 @@ test('every card payment asks the bank to confirm the customer (3D Secure)', () 
   const q = build({ lines: [{ id: 'wax', v: '', q: 1 }], coupon: '', mode: 'pickup' });
   assert.equal(get(sessionParams(q, ctx), 'payment_method_options[card][request_three_d_secure]'), 'any');
 });
+
+test('a gift card order: no address, its own message, the amounts on the session and on the payment', () => {
+  const p = sessionParams(build({ lines: [{ id: 'gift', v: '50', q: 2 }], coupon: '', mode: 'ship' }), ctx);
+  assert.equal(get(p, 'metadata[gifts]'), '5000,5000');
+  assert.equal(get(p, 'payment_intent_data[metadata][gifts]'), '5000,5000');
+  assert.equal(get(p, 'shipping_address_collection[allowed_countries][0]'), null);
+  assert.match(get(p, 'custom_text[submit][message]'), /gift card/);
+  assert.equal(get(sessionParams(build({ lines: [{ id: 'wax', v: '', q: 1 }], coupon: '', mode: 'pickup' }), ctx), 'metadata[gifts]'), null);
+});

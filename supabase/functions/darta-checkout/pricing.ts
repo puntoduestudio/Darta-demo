@@ -26,6 +26,8 @@ export interface QuoteItem { id: string; slug: string; name: string; unit: numbe
 export interface Quote {
   items: QuoteItem[]; mode: Mode; lang: Lang; coupon: string; couponLabel: string;
   subtotal: number; discount: number; shipping: number; total: number;
+  gifts: number[];     // one amount in cents per gift card bought: each one becomes a code (<order number>-1, -2, ...)
+  physical: boolean;   // false when the cart holds only gift cards: nothing to pick up or ship
 }
 export type Result<T> = { ok: true; value: T; error?: undefined } | { ok: false; error: string; value?: undefined };
 
@@ -64,11 +66,13 @@ export function parseCart(body: unknown): Result<Cart> {
 export function quote(catalog: Catalog, cart: Cart): Result<Quote> {
   const byId = new Map(catalog.products.map((p) => [p.id, p]));
   const items: QuoteItem[] = [];
+  const gifts: number[] = [];
+  let base = 0;   // goods only: discount and free shipping never count gift cards, like js/store.js
 
   for (const line of cart.lines) {
     const p = byId.get(line.id);
     if (!p) return fail('unknown_product');
-    if (p.digital || p.recurring) return fail('digital_unsupported');
+    if (p.recurring) return fail('digital_unsupported');
     let unit = p.price;
     let name = p.name;
     if (p.variants) {
@@ -82,6 +86,8 @@ export function quote(catalog: Catalog, cart: Cart): Result<Quote> {
     }
     if (!cents(unit)) return fail('bad_catalog');
     items.push({ id: p.id, slug: p.slug, name, unit, q: line.q });
+    if (p.digital) for (let i = 0; i < line.q; i++) gifts.push(unit);
+    else base += unit * line.q;
   }
 
   let pct = 0;
@@ -97,13 +103,14 @@ export function quote(catalog: Catalog, cart: Cart): Result<Quote> {
 
   if (!cents(catalog.shipping?.flat) || !cents(catalog.shipping?.freeFrom)) return fail('bad_catalog');
   const subtotal = items.reduce((s, i) => s + i.unit * i.q, 0);
-  const discount = Math.round((subtotal * pct) / 100);
-  const goods = subtotal - discount; // free shipping is earned after the discount
-  const shipping = cart.mode === 'ship' ? (goods >= catalog.shipping.freeFrom ? 0 : catalog.shipping.flat) : 0;
-  const total = goods + shipping;
+  const discount = Math.round((base * pct) / 100);
+  const physical = gifts.length < items.reduce((n, i) => n + i.q, 0);
+  const mode: Mode = physical ? cart.mode : 'pickup';
+  const shipping = mode === 'ship' ? (base - discount >= catalog.shipping.freeFrom ? 0 : catalog.shipping.flat) : 0; // free shipping is earned after the discount
+  const total = subtotal - discount + shipping;
   if (!Number.isFinite(total) || total < MIN_CHARGE) return fail('below_minimum');
 
-  return { ok: true, value: { items, mode: cart.mode, lang: cart.lang, coupon: cart.coupon, couponLabel, subtotal, discount, shipping, total } };
+  return { ok: true, value: { items, mode, lang: cart.lang, coupon: cart.coupon, couponLabel, subtotal, discount, shipping, total, gifts, physical } };
 }
 
 /** A membership request carries only the plan id: the price comes from the catalog, like everything else. */

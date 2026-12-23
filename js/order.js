@@ -17,6 +17,21 @@ const set=(title,text,{no='',items=[],link=''}={})=>{
   const retry=$('#ordRetry');retry.href=link||D.path.shop+D.hash.cart;retry.hidden=!link;
 };
 
+/* Gift cards: one card per code (<order number>-1, -2, ...). The salon finds the order number in Stripe and in darta_orders. */
+function gifts(o){
+  const host=$('#ordGifts'),many=o.gifts||[];
+  host.hidden=!many.length;
+  host.replaceChildren(...many.map((amount,i)=>{
+    const code=`${o.orderNo}-${i+1}`,value=eur(amount);
+    const copy=el('button',{type:'button',class:'btn btn-g',text:tr('Copia il codice'),onclick:()=>navigator.clipboard.writeText(code).then(()=>D.toast(tr('Codice copiato')),()=>D.toast(code))});
+    const msg=tr('Ti regalo una gift card Darta Barber Studio da {value}. Codice: {code}. Mostralo in salone, Via Gobetti 184, Pescara. Vale 12 mesi.',{value,code});
+    return el('div',{class:'gift'},
+      el('div',{class:'gcard'},el('span',{class:'gcard-t',text:'Gift card'}),el('span',{class:'gcard-v num',text:value}),
+        el('img',{class:'gcard-logo',src:'/img/logo-darta.webp',alt:'Darta Barber Studio',width:950,height:411}),el('span',{class:'gcard-c num',text:code})),
+      el('div',{class:'cta-row'},el('a',{class:'btn btn-p',href:`https://wa.me/?text=${encodeURIComponent(msg)}`,target:'_blank',rel:'noopener noreferrer',text:tr('Manda su WhatsApp')}),copy));
+  }));
+}
+
 function show(o){
   if(o.paid&&o.plan){   // a membership: the shop cart is not involved
     set(tr('Abbonamento attivo.'),tr('{total} al mese, con rinnovo automatico. Controlla l’email: Stripe invia la ricevuta e il link per gestirlo o disdirlo.',{total:eur(o.total)}),{no:o.orderNo,items:o.items});
@@ -24,9 +39,11 @@ function show(o){
   }
   if(o.paid){
     D.store.clear();   // the customer has paid: the cart is done
-    const ship=o.mode==='ship';
+    const ship=o.mode==='ship',n=(o.gifts||[]).length,only=n>0&&n===o.items.reduce((s,i)=>s+i.q,0);
+    gifts(o);
     set(tr('Grazie, ordine pagato.'),
-      ship?tr('Il salone prepara il pacco e ti scrive con il tracking. Totale {total}. Controlla l’email: Stripe invia la ricevuta del pagamento.',{total:eur(o.total)})
+      only?tr('Salva il codice o mandalo a chi vuoi: vale 12 mesi in salone. Totale {total}. Controlla l’email: Stripe invia la ricevuta del pagamento.',{total:eur(o.total)})
+      :ship?tr('Il salone prepara il pacco e ti scrive con il tracking. Totale {total}. Controlla l’email: Stripe invia la ricevuta del pagamento.',{total:eur(o.total)})
           :tr('Lo ritiri in salone, Via Gobetti 184, da martedì a sabato dalle 10:00 alle 19:00: ti scriviamo quando è pronto. Totale {total}. Controlla l’email: Stripe invia la ricevuta del pagamento.',{total:eur(o.total)}),
       {no:o.orderNo,items:o.items});
     return true;

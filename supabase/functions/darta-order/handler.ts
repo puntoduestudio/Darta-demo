@@ -43,8 +43,11 @@ export async function handleOrderLookup(req: Request, deps: OrderLookupDeps): Pr
     const s = await fetchSessionWithItems(deps.stripe, key, id);
     // Another app's session on the same Stripe account, or a Payment Link with a forged reference: not an order of ours
     if (!isDartaSession(s)) return send(404, { error: 'not_found' });
+    const paid = s.payment_status === 'paid' || s.payment_status === 'no_payment_required';
     return send(200, {
-      paid: s.payment_status === 'paid' || s.payment_status === 'no_payment_required',
+      paid,
+      // Gift cards: the amounts darta-checkout wrote on the session, one code each. Never before the money has arrived.
+      gifts: paid ? String(s.metadata?.gifts ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0) : [],
       pending: s.status === 'complete' && s.payment_status === 'unpaid',
       orderNo: String(s.client_reference_id ?? ''),
       mode: s.metadata?.mode === 'ship' ? 'ship' : 'pickup',

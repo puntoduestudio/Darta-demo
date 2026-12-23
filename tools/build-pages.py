@@ -467,9 +467,9 @@ def ingredients(p):
 
 
 def product_ld(p):
-    """schema.org Product with its offer, shipping and returns."""
+    """schema.org Product with its offer, shipping and returns (a gift card is a code: no shipping)."""
     unit = unit_price(p)
-    return {'@context': 'https://schema.org', '@type': 'Product', 'name': p['name'], 'description': p['desc'], 'sku': p['id'],
+    ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': p['name'], 'description': p['desc'], 'sku': p['id'],
           'image': [ABS(cut(p)), ABS(thumb(p))], 'category': CATLABEL.get(p['cat'], p['cat']),
           'brand': {'@type': 'Brand', 'name': 'Darta Barber Studio'},
           'offers': {'@type': 'Offer', 'priceCurrency': 'EUR', 'price': f'{unit / 100:.2f}', 'availability': 'https://schema.org/' + ('OutOfStock' if p.get('variants') == [] else 'InStock'),
@@ -482,9 +482,15 @@ def product_ld(p):
                                                  'returnPolicyCategory': 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays': 14,
                                                  'returnMethod': ['https://schema.org/ReturnByMail', 'https://schema.org/ReturnInStore'],
                                                  'returnFees': 'https://schema.org/ReturnFeesCustomerResponsibility', 'merchantReturnLink': SITE + U('/condizioni')}}}
+    if p.get('digital'):
+        del ld['offers']['shippingDetails'], ld['offers']['hasMerchantReturnPolicy']
+    return ld
 
 
 DELIVERY = '<details class="acc"><summary>Consegna e ritiro</summary><p>Ritiro gratuito in salone, Via Gobetti 184, dal marted&igrave; al sabato dalle 10 alle 19. Spedizione in tutta Italia a 3&euro;, gratis sopra i 40&euro;. Di solito il pacco arriva in 2-4 giorni lavorativi.</p></details>'
+
+
+GIFT_INFO = '<details class="acc"><summary>Consegna e validit&agrave;</summary><p>Nessuna spedizione: il codice compare appena paghi, su una pagina che puoi salvare. Vale 12 mesi dall\'acquisto, in salone, Via Gobetti 184, Pescara.</p></details>'
 
 
 def capo_page(p):
@@ -585,7 +591,7 @@ def product_page(p):
         <p class="pdp-price num" id="ppPrice">{esc(price)}</p>
         {variants}
         <p class="pdp-desc">{esc(p["desc"])}</p>
-        <dl class="specs">{specs}</dl>
+        {f'<dl class="specs">{specs}</dl>' if specs else ""}
         <div class="buy">
           <div class="qty lg" role="group" aria-label="Quantit&agrave;">
             <button type="button" id="ppMinus" aria-label="Meno" disabled>{icon("s-minus")}</button>
@@ -595,8 +601,7 @@ def product_page(p):
           <button class="btn btn-p add" id="ppAdd" type="button">{icon("s-bag")}<span id="ppAddTxt" aria-live="polite">{add_label}</span></button>
         </div>
         <details class="acc" open><summary>Come si usa</summary><ol>{use}</ol></details>
-        {ingredients(p)}
-        {DELIVERY}
+        {GIFT_INFO if p.get("digital") else ingredients(p) + DELIVERY}
         {contains}
       </div>
     </div>
@@ -622,6 +627,7 @@ def order_page():
         <h1 class="d h2sm" id="ordTitle">Controllo il pagamento&hellip;</h1>
         <p class="mono num" id="ordNo" hidden></p>
         <p id="ordTxt"></p>
+        <div class="gifts" id="ordGifts" hidden></div>
         <ul class="done-list" id="ordList"></ul>
         <div class="cta-row">
           <a class="btn btn-p" id="ordRetry" href="/shop/hairstyling#carrello" hidden>Torna al carrello</a>

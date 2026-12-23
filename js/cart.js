@@ -56,7 +56,7 @@ function render(){
   $('#modeBox').hidden=!t.hasPhysical;
   $$('input[name=mode]').forEach(r=>r.checked=r.value===S.mode);
   const ship=$('#shipTxt'),fill=$('#shipFill'),bar=$('#shipBar');
-  if(t.digitalOnly){ship.textContent=tr('Consegna digitale: ricevi tutto via email.');bar.hidden=true}
+  if(t.digitalOnly){ship.textContent=tr('Consegna digitale: il codice compare appena paghi.');bar.hidden=true}
   else if(!t.ship){ship.textContent=tr('Ritiro gratuito in salone, Via Gobetti 184.');bar.hidden=true}
   else{
     bar.hidden=false;
@@ -153,7 +153,7 @@ function fillCheckout(){
   const t=S.totals();
   $('#coForm').hidden=false;$('#coDone').hidden=true;$('#coTitle').hidden=false;
   $('#coShip').hidden=!t.ship;
-  $('#coModeTxt').textContent=t.digitalOnly?tr('Consegna digitale via email'):t.ship?tr('Spedizione a domicilio'):tr('Ritiro gratuito in salone, Via Gobetti 184');
+  $('#coModeTxt').textContent=t.digitalOnly?tr('Consegna digitale: il codice compare appena paghi.'):t.ship?tr('Spedizione a domicilio'):tr('Ritiro gratuito in salone, Via Gobetti 184');
   $('#coModeEdit').hidden=!t.hasPhysical;
   $('#coSum').replaceChildren(...t.items.map(x=>el('li',{},el('span',{text:`${x.l.q} × ${S.lineLabel(x.p,x.l.v)}`}),el('span',{class:'num',text:eur(x.unit*x.l.q)}))));
   $('#coRows').replaceChildren(
@@ -184,7 +184,7 @@ function submitOrder(e){
   const no=orderNo(),when=t.digitalOnly?'':nextOpen();
   const lines=t.items.map(x=>`${x.l.q}x ${S.lineLabel(x.p,x.l.v)}`);
   $('#doneNo').textContent=no;
-  $('#doneTxt').textContent=t.digitalOnly?tr('Ti inviamo gli acquisti via email appena confermati dal salone.')
+  $('#doneTxt').textContent=t.digitalOnly?tr('Il codice compare in questa pagina dopo il pagamento.')
     :t.ship?tr('Il salone prepara il pacco e ti scrive con il tracking. Totale {total}.',{total:eur(t.total)})
     :tr('Il tuo ordine è pronto per il ritiro da {when}, dalle 10:00 alle 19:00. Totale {total}.',{when,total:eur(t.total)});
   $('#doneList').replaceChildren(...lines.map(l=>el('li',{text:l})));

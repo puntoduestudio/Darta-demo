@@ -23,9 +23,15 @@ test('returns the order summary and no personal data', async () => {
   const res = await handleOrderLookup(get('?s=cs_test_abcdef123'), deps());
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.deepEqual(body, { paid: true, pending: false, orderNo: 'DA-ABCDEFG', mode: 'ship', plan: false, total: 2490, items: [{ name: 'Wax Powder', q: 1 }] });
+  assert.deepEqual(body, { paid: true, gifts: [], pending: false, orderNo: 'DA-ABCDEFG', mode: 'ship', plan: false, total: 2490, items: [{ name: 'Wax Powder', q: 1 }] });
   const text = JSON.stringify(body);
   assert.ok(!/Mario|example\.com|Via Roma|\+39/.test(text));
+});
+
+test('gift card amounts come back only once the money has arrived', async () => {
+  const s = { ...SESSION, metadata: { ...SESSION.metadata, gifts: '2000,5000,x,-1' } };
+  assert.deepEqual((await (await handleOrderLookup(get('?s=cs_test_abcdef123'), deps(bySession(s)))).json()).gifts, [2000, 5000]);
+  assert.deepEqual((await (await handleOrderLookup(get('?s=cs_test_abcdef123'), deps(bySession({ ...s, payment_status: 'unpaid' })))).json()).gifts, []);
 });
 
 test('an unpaid session is reported as not paid', async () => {

@@ -10,6 +10,7 @@ const TEXT = {
   it: {
     pickup: `Ritiro gratuito in salone: ${SALON}, da martedì a sabato 10:00-19:00. Ti scriviamo quando è pronto.`,
     ship: 'Il salone prepara il pacco e ti scrive con il tracking.',
+    gift: 'Dopo il pagamento vedi subito il codice della gift card, pronto da inoltrare.',
     shipFree: 'Spedizione gratuita',
     shipStandard: 'Spedizione standard',
     back: '/shop#carrello',
@@ -20,6 +21,7 @@ const TEXT = {
   en: {
     pickup: `Free pickup at the studio: ${SALON}, Tuesday to Saturday, 10am to 7pm. We'll message you when it's ready.`,
     ship: 'The studio will pack your order and send you the tracking number.',
+    gift: 'Right after paying you see the gift card code, ready to forward.',
     shipFree: 'Free shipping',
     shipStandard: 'Standard shipping',
     back: '/en/shop#cart',
@@ -91,11 +93,11 @@ export function sessionParams(q: Quote, ctx: SessionContext) {
       : undefined,
     custom_text: {
       submit: {
-        message: ship ? text.ship : text.pickup,
+        message: !q.physical ? text.gift : ship ? text.ship : text.pickup,
       },
     },
-    metadata: { order_no: ctx.orderNo, mode: q.mode, lang: q.lang, coupon: q.coupon || undefined },
-    payment_intent_data: { description: `Darta Shop ${ctx.orderNo}`, metadata: { order_no: ctx.orderNo } },
+    metadata: { order_no: ctx.orderNo, mode: q.mode, lang: q.lang, coupon: q.coupon || undefined, gifts: q.gifts.join(',') || undefined },
+    payment_intent_data: { description: `Darta Shop ${ctx.orderNo}`, metadata: { order_no: ctx.orderNo, gifts: q.gifts.join(',') || undefined } },
   };
 }
 

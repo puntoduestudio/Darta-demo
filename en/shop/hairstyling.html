@@ -28,8 +28,8 @@
 <script>/* set layout flags before first paint: GL corridor, first-visit curtain */(function(d){var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){d.classList.add('gl');try{if(location.pathname.length<2&&!sessionStorage.getItem('darta-seen')&&!location.hash){d.classList.add('intro');sessionStorage.setItem('darta-seen','1')}}catch(e){}}})(document.documentElement)</script>
 <link rel="stylesheet" href="/css/styles.css?v=b5a17964">
 <link rel="stylesheet" href="/css/shop.css?v=bdfcb31a">
-<link rel="stylesheet" href="/css/pages.css?v=385221d0">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Hair and beard products", "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://dartabarberstudio.it/en/products/hair-pomade", "name": "Hair Pomade"}, {"@type": "ListItem", "position": 2, "url": "https://dartabarberstudio.it/en/products/beard-oil", "name": "Beard Oil"}, {"@type": "ListItem", "position": 3, "url": "https://dartabarberstudio.it/en/products/eco-spray", "name": "Eco Spray"}, {"@type": "ListItem", "position": 4, "url": "https://dartabarberstudio.it/en/products/hair-powder-clay", "name": "Hair Powder Clay"}, {"@type": "ListItem", "position": 5, "url": "https://dartabarberstudio.it/en/products/curl-man", "name": "Curl Man"}, {"@type": "ListItem", "position": 6, "url": "https://dartabarberstudio.it/en/products/curl-control", "name": "Curl Control"}]}</script>
+<link rel="stylesheet" href="/css/pages.css?v=a8e9a189">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Hair and beard products", "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://dartabarberstudio.it/en/products/hair-pomade", "name": "Hair Pomade"}, {"@type": "ListItem", "position": 2, "url": "https://dartabarberstudio.it/en/products/beard-oil", "name": "Beard Oil"}, {"@type": "ListItem", "position": 3, "url": "https://dartabarberstudio.it/en/products/eco-spray", "name": "Eco Spray"}, {"@type": "ListItem", "position": 4, "url": "https://dartabarberstudio.it/en/products/hair-powder-clay", "name": "Hair Powder Clay"}, {"@type": "ListItem", "position": 5, "url": "https://dartabarberstudio.it/en/products/curl-man", "name": "Curl Man"}, {"@type": "ListItem", "position": 6, "url": "https://dartabarberstudio.it/en/products/curl-control", "name": "Curl Control"}, {"@type": "ListItem", "position": 7, "url": "https://dartabarberstudio.it/en/products/gift-card", "name": "Gift card"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dartabarberstudio.it/en/"}, {"@type": "ListItem", "position": 2, "name": "Shop", "item": "https://dartabarberstudio.it/en/shop"}, {"@type": "ListItem", "position": 3, "name": "Hairstyling", "item": "https://dartabarberstudio.it/en/shop/hairstyling"}]}</script>
 </head>
 <body class="page-inner page-shop">
@@ -95,8 +95,8 @@
       </div>
       <div class="shop-banner rv"><img src="/img/shop/hairstyling-m.webp" srcset="/img/shop/hairstyling-m.webp 800w, /img/shop/hairstyling.webp 1400w" sizes="(min-width:1320px) 1200px, 92vw" alt="The Darta products on the studio shelf" width="1400" height="1045" loading="lazy" decoding="async"></div>
       <div class="shop-bar">
-        <div class="filters" id="filters" role="group" aria-label="Filter by category"><button class="fbtn" type="button" data-cat="tutti" aria-pressed="true">All</button><button class="fbtn" type="button" data-cat="capelli" aria-pressed="false">Hair</button><button class="fbtn" type="button" data-cat="barba" aria-pressed="false">Beard</button></div>
-        <p class="count num" id="shopCount" aria-live="polite">6 products</p>
+        <div class="filters" id="filters" role="group" aria-label="Filter by category"><button class="fbtn" type="button" data-cat="tutti" aria-pressed="true">All</button><button class="fbtn" type="button" data-cat="capelli" aria-pressed="false">Hair</button><button class="fbtn" type="button" data-cat="barba" aria-pressed="false">Beard</button><button class="fbtn" type="button" data-cat="regali" aria-pressed="false">Gifts</button></div>
+        <p class="count num" id="shopCount" aria-live="polite">7 products</p>
       </div>
       <div class="shelf" id="shelf">
 <article class="pcard rv shot" data-id="pomata" data-cat="capelli" style="--i:0;--glow:214,170,120">
@@ -169,6 +169,18 @@
   <div class="pcard-body">
     <div><h2 class="pcard-name"><a href="/en/products/curl-control">Curl Control</a></h2><p class="pcard-tag">Aloe vera and coconut oil · 250 ml</p></div>
     <div class="pcard-buy"><span class="pcard-price num">€20</span><button class="pcard-add" type="button" data-add="curlcontrol" aria-label="Add Curl Control to cart"><svg class="i" aria-hidden="true"><use href="#s-plus"/></svg><span>Add</span></button></div>
+  </div>
+</article>
+<article class="pcard rv shot" data-id="gift" data-cat="regali" style="--i:0;--glow:214,170,120">
+  <a class="pcard-media" href="/en/products/gift-card" aria-label="Gift card, from €20. Open the product page">
+    <span class="pcard-no">/07</span>
+    <span class="pcard-cat">Gifts</span>
+    <img class="pcard-img a ready" src="/img/cut/gift-card-m.webp" srcset="/img/cut/gift-card-m.webp 1x, /img/cut/gift-card.webp 2x" alt="" loading="lazy" decoding="async">
+    
+  </a>
+  <div class="pcard-body">
+    <div><h2 class="pcard-name"><a href="/en/products/gift-card">Gift card</a></h2><p class="pcard-tag">A present · Digital</p></div>
+    <div class="pcard-buy"><span class="pcard-price num">from €20</span><a class="pcard-add" href="/en/products/gift-card" aria-label="Choose the amount: Gift card"><svg class="i" aria-hidden="true"><use href="#s-arrow"/></svg><span>Add</span></a></div>
   </div>
 </article>
       </div>
@@ -292,12 +304,12 @@
 </dialog>
 
 
-<script defer src="/js/en.js?v=ed9e21f5"></script>
+<script defer src="/js/en.js?v=28aeda26"></script>
 <script defer src="/js/vendor/anime.umd.min.js?v=99b376c4"></script>
 <script defer src="/js/core.js?v=e5c7f278"></script>
 <script defer src="/js/store.js?v=4aee907e"></script>
 <script defer src="/js/pay.js?v=20653b06"></script>
-<script defer src="/js/cart.js?v=2691464c"></script>
+<script defer src="/js/cart.js?v=3d83563d"></script>
 <script defer src="/js/motion.js?v=64437ee6"></script>
 <script defer src="/js/shop.js?v=d68e5df1"></script>
 <script defer src="/js/main.js?v=4b29db2b"></script>

@@ -134,6 +134,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://dartabarberstudio.it/prodotti/curl-control"/>
   </url>
   <url>
+    <loc>https://dartabarberstudio.it/prodotti/gift-card</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dartabarberstudio.it/prodotti/gift-card"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dartabarberstudio.it/en/products/gift-card"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dartabarberstudio.it/prodotti/gift-card"/>
+  </url>
+  <url>
+    <loc>https://dartabarberstudio.it/en/products/gift-card</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dartabarberstudio.it/prodotti/gift-card"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dartabarberstudio.it/en/products/gift-card"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dartabarberstudio.it/prodotti/gift-card"/>
+  </url>
+  <url>
     <loc>https://dartabarberstudio.it/prodotti/longsleeve-quadri-nera</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://dartabarberstudio.it/prodotti/longsleeve-quadri-nera"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://dartabarberstudio.it/en/products/longsleeve-quadri-nera"/>

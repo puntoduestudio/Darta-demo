@@ -118,7 +118,8 @@ test('bad input is refused before Stripe is called', async () => {
     [post(cart([{ id: 'wax', v: '', q: 99 }])), 400, 'bad_cart'],
     [post('x'.repeat(9000)), 413, 'too_large'],
     [post(cart(), { 'content-type': 'text/plain' }), 415, 'bad_content_type'],
-    [post(cart([{ id: 'gift', v: '50', q: 1 }])), 422, 'digital_unsupported'],
+    [post(cart([{ id: 'club', v: '', q: 1 }])), 422, 'digital_unsupported'],
+    [post(cart([{ id: 'gift', v: '51', q: 1 }])), 422, 'bad_variant'],
     [post(cart([{ id: 'ghost', v: '', q: 1 }])), 422, 'unknown_product'],
     [post(cart([{ id: 'wax', v: '', q: 1 }], { coupon: 'NOPE' })), 422, 'bad_coupon'],
   ];

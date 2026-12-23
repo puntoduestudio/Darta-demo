@@ -3,7 +3,8 @@
   "cats": {
     "tutti": "All",
     "capelli": "Hair",
-    "barba": "Beard"
+    "barba": "Beard",
+    "regali": "Gifts"
   },
   "products": {
     "pomata": {
@@ -145,6 +146,7 @@
         ]
       ]
     },
+    "gift": {"name": "Gift card", "tag": "A present", "size": "Digital", "variants": [{"id": "20", "label": "€20", "price": 2000}, {"id": "50", "label": "€50", "price": 5000}, {"id": "100", "label": "€100", "price": 10000}], "short": "A cut, a beard trim or a product: whoever gets it chooses.", "desc": "Valid at the studio for every service and product, for 12 months from purchase. The code appears as soon as you pay, ready to forward.", "use": ["Pick the amount and pay online.", "The code appears right after payment: save it or send it on WhatsApp.", "Whoever gets it shows the code at the studio."]},
     "longsleeve-quadri-nera": {
       "name": "Black long sleeve, plaid sleeves",
       "tag": "Long sleeve",

@@ -17,7 +17,8 @@
     {
       "id": "barba",
       "label": "Barba"
-    }
+    },
+    { "id": "regali", "label": "Regali" }
   ],
   "products": [
     {
@@ -304,6 +305,7 @@
         "no": "N°06"
       }
     },
+    {"id": "gift", "slug": "gift-card", "no": "07", "name": "Gift card", "tag": "Da regalare", "cat": "regali", "kind": "card", "size": "Digitale", "digital": true, "price": 5000, "variants": [{"id": "20", "label": "20€", "price": 2000}, {"id": "50", "label": "50€", "price": 5000}, {"id": "100", "label": "100€", "price": 10000}], "short": "Un taglio, la barba o un prodotto: sceglie chi la riceve.", "desc": "Vale in salone per tutti i servizi e i prodotti, per 12 mesi dall'acquisto. Il codice compare appena paghi, pronto da inoltrare.", "use": ["Scegli l'importo e paga online.", "Il codice compare subito dopo il pagamento: salvalo o mandalo su WhatsApp.", "Chi la riceve mostra il codice in salone."], "look": {"glow": [214, 170, 120]}},
     {"id": "longsleeve-quadri-nera", "slug": "longsleeve-quadri-nera", "no": "01", "name": "Long sleeve nera, maniche a quadri", "best": true, "tag": "Long sleeve", "cat": "outfit", "price": 2000, "short": "Maglia nera con le maniche a quadri che escono da sotto.", "desc": "Maglia nera dal taglio largo, con le maniche lunghe a quadri bianchi e neri che escono da quelle corte.", "variants": [], "soldOut": ["S", "M", "L", "XL"]},
     {"id": "longsleeve-quadri-bianca", "slug": "longsleeve-quadri-bianca", "no": "02", "name": "Long sleeve bianca, maniche a quadri", "best": true, "tag": "Long sleeve", "cat": "outfit", "price": 2000, "short": "Maglia bianca con le maniche a quadri che escono da sotto.", "desc": "Maglia bianca dal taglio largo, con le maniche lunghe a quadri bianchi e neri che escono da quelle corte.", "variants": [{"id": "s", "label": "S", "price": 2000}], "soldOut": ["M", "L", "XL"]},
     {"id": "coach-jacket", "slug": "coach-jacket", "no": "03", "name": "Coach jacket nera", "tag": "Giacca", "cat": "outfit", "price": 2000, "short": "Giacca nera con le scritte sulle maniche.", "desc": "Giacca nera con colletto e bottoni davanti, e le scritte chiare lungo tutte e due le maniche.", "variants": [], "soldOut": ["S", "M", "L", "XL", "XXL"]},

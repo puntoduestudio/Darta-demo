@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><!-- Source of the gift card pictures: tools/make-gift-card.sh renders it with headless Chrome (?scene = the dark poster). -->
+<style>
+@font-face{font-family:B;font-weight:600;src:url(../fonts/Barlow-600.woff2)}
+html,body{margin:0;width:1280px;height:1280px;background:transparent;overflow:hidden}
+.s{position:absolute;inset:0;perspective:2600px}
+.scene .s{background:linear-gradient(90deg,transparent 58px,#fff6e6 60px,#fff6e6 96px,transparent 98px),radial-gradient(60% 110% at 6% 45%,rgba(255,221,170,.42),transparent 70%),repeating-linear-gradient(90deg,#1d1713 0 34px,#0e0b09 34px 40px,#17120f 40px 71px,#0c0a08 71px 78px)}
+.scene .s:after{content:"";position:absolute;inset:78% 0 0;background:linear-gradient(#2a211b,#0c0a08 45%)}
+.c{position:absolute;z-index:1;left:115px;width:1050px;height:662px;border-radius:46px;box-sizing:border-box;border:3px solid #f1e7db;overflow:hidden;color:#f4ebe0;
+background:radial-gradient(90% 110% at 4% 0,#5a3f31,#2a1b12 48%,#150d08)}
+.b{top:215px;left:165px;width:985px;transform:rotateZ(7deg) rotateY(-14deg) translateX(40px);background:linear-gradient(115deg,#f4ebe0,#cfc1b0);border-color:#fff8ee;color:#2a1b12;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.f{top:345px;transform:rotateZ(-6deg) rotateY(-14deg);box-shadow:0 40px 80px rgba(0,0,0,.6),0 6px 14px rgba(0,0,0,.5)}
+.f:before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 30%,rgba(255,238,214,.16) 44%,transparent 56%)}
+.t{position:absolute;left:62px;top:58px;font:600 40px/1 B;letter-spacing:.16em}
+.f img{position:absolute;left:150px;top:176px;width:750px}
+</style>
+<body><script>if(location.search==='?scene')document.body.className='scene'</script>
+<div class="s"><div class="c b"></div><div class="c f"><span class="t">GIFT CARD</span><img src="../img/logo-darta.webp"></div></div>

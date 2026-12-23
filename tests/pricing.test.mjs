@@ -48,12 +48,23 @@ test('duplicate lines are merged and capped at 9 per line', () => {
   assert.deepEqual(parsed.value.lines, [{ id: 'wax', v: '', q: 9 }]);
 });
 
-test('gift cards and the subscription are not payable online yet', () => {
-  for (const id of ['gift', 'club']) {
-    const r = price(cart([{ id, v: id === 'gift' ? '50' : '', q: 1 }]));
-    assert.equal(r.ok, false);
-    assert.equal(r.error, 'digital_unsupported');
-  }
+test('the subscription is not payable in the cart', () => {
+  assert.equal(price(cart([{ id: 'club', v: '', q: 1 }])).error, 'digital_unsupported');
+});
+
+test('gift cards: one amount per card, never shipped, never discounted, no free shipping for the rest', () => {
+  const alone = price(cart([{ id: 'gift', v: '50', q: 2 }, { id: 'gift', v: '100', q: 1 }], { mode: 'ship', coupon: 'BENVENUTO10' })).value;
+  assert.deepEqual([alone.gifts, alone.physical, alone.mode, alone.shipping, alone.discount, alone.total], [[5000, 5000, 10000], false, 'pickup', 0, 0, 20000]);
+  const mixed = price(cart([{ id: 'gift', v: '100', q: 1 }, { id: 'wax', v: '', q: 1 }], { mode: 'ship' })).value;
+  assert.deepEqual([mixed.gifts, mixed.physical, mixed.mode, mixed.shipping], [[10000], true, 'ship', catalog.shipping.flat]);
+  assert.deepEqual(price(cart([{ id: 'wax', v: '', q: 1 }])).value.gifts, []);
+});
+
+test('the shop sells the gift cards Thomas asked for: 20, 50 and 100 euro', () => {
+  const shop = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8'));
+  const gift = shop.products.find((p) => p.id === 'gift');
+  assert.deepEqual(gift.variants.map((v) => v.price), [2000, 5000, 10000]);
+  for (const v of gift.variants) assert.equal(quote(shop, parseCart(cart([{ id: 'gift', v: v.id, q: 1 }])).value).value.total, v.price);
 });
 
 test('unknown products, bad variants and unknown coupons are rejected', () => {
@@ -117,6 +128,8 @@ test('server totals match the browser cart code for the same carts', async () =>
     cart([{ id: 'kit', v: '', q: 1 }, { id: 'olio', v: '', q: 1 }], { mode: 'ship', coupon: 'BENVENUTO10' }),
     cart([{ id: 'pomata', v: '', q: 2 }, { id: 'wax', v: '', q: 1 }], { mode: 'ship', coupon: 'BENVENUTO10' }),
     cart([{ id: 'kit', v: '', q: 2 }], { coupon: 'BENVENUTO10' }),
+    cart([{ id: 'gift', v: '50', q: 1 }], { mode: 'ship' }),
+    cart([{ id: 'gift', v: '100', q: 2 }, { id: 'wax', v: '', q: 1 }], { mode: 'ship', coupon: 'BENVENUTO10' }),
   ];
   for (const c of carts) {
     S.clear();
