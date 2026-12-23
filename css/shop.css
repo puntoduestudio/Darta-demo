@@ -367,6 +367,10 @@ dialog.co.out{animation:pdpOut .17s ease-in forwards}
 .shop-tile-t{display:grid;gap:.5rem;padding:clamp(1.25rem,3vw,2rem)}
 .shop-tile-t b,.shop-tile-t h2{margin:0;font:800 clamp(2.8rem,8vw,4.6rem)/.9 var(--fd);text-transform:uppercase}
 .shop-tile-t>span{color:var(--muted);max-width:34ch}
+.shop-tile-gift{background:radial-gradient(60% 90% at 72% 40%,#4a3524,#1a130e 75%)}
+.shop-tile-gift{min-height:500px}
+.shop-tile-gift img{height:310px;object-fit:contain}
+@media(min-width:900px){.shop-tile-gift{grid-column:1/-1;min-height:400px}.shop-tile-gift img{left:auto;right:4%;width:48%;height:100%}.shop-tile-gift::before{background:linear-gradient(90deg,rgba(11,11,10,.6),transparent 55%)}}
 .shop-tile .shop-tile-go{display:inline-flex;align-items:center;gap:.5em;margin-top:.6rem;color:var(--text);font-weight:600}
 /* Cloudflare's bot check: invisible unless Cloudflare needs a click, then a small box above the Pay button */
 #coHuman:empty{display:none}

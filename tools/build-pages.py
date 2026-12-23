@@ -332,10 +332,11 @@ def other_shop(href, label):
 
 
 def shop_tiles(level):
-    """The two doors of the shop (the same tiles as the home page). The ids keep old /shop#hairstyle and /shop#outfit links on target."""
+    """The three doors of the shop (the same tiles as the home page). The ids keep old /shop#hairstyle and /shop#outfit links on target."""
     return f'''<div class="shops-row">
         <a class="shop-tile rv" id="hairstyle" href="/shop/hairstyling"><img src="/img/shop/hairstyling-m.webp" srcset="/img/shop/hairstyling-m.webp 800w, /img/shop/hairstyling.webp 1400w" sizes="(min-width:900px) 46vw, 92vw" alt="I prodotti Darta sullo scaffale del salone" width="1400" height="1045" decoding="async"><span class="shop-tile-t"><{level}>Hairstyling</{level}><span>I prodotti di Thomas per capelli e barba.</span><span class="shop-tile-go">Entra nello shop{icon("s-arrow")}</span></span></a>
         <a class="shop-tile rv" id="outfit" style="--i:1" href="/shop/outfit"><img src="/img/capi/gruppo-m.webp" srcset="/img/capi/gruppo-m.webp 900w, /img/capi/gruppo.webp 1600w" sizes="(min-width:900px) 46vw, 92vw" alt="I quattro modelli Darta visti dall'alto con i capi della collezione" width="1600" height="1200" decoding="async"><span class="shop-tile-t"><{level}>Outfit</{level}><span>La collezione Darta: t-shirt, maglie, overshirt e pantaloni.</span><span class="shop-tile-go">Entra nello shop{icon("s-arrow")}</span></span></a>
+        <a class="shop-tile shop-tile-gift rv" id="gift" href="/prodotti/gift-card"><img src="/img/cut/gift-card-m.webp" srcset="/img/cut/gift-card-m.webp 560w, /img/cut/gift-card.webp 1000w" sizes="(min-width:900px) 560px, 92vw" alt="Le tre gift card Darta, da 20, 50 e 100€" width="1000" height="1000" decoding="async"><span class="shop-tile-t"><{level}>Gift card</{level}><span>Un taglio, la barba o un prodotto: sceglie chi la riceve.</span><span class="shop-tile-go">Scegli l'importo{icon("s-arrow")}</span></span></a>
       </div>'''
 
 

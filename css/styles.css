@@ -60,12 +60,12 @@ svg.i{width:1.25em;height:1.25em;flex:none}
 .mnu summary:hover{border-color:var(--text)}
 .mnu summary .i{width:1em;height:1em;transform:rotate(90deg);transition:transform .3s var(--ease)}
 .mnu[open] summary .i{transform:rotate(-90deg)}
-.mnu-panel{position:absolute;right:0;top:calc(100% + 10px);min-width:230px;display:grid;padding:.6rem;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 30px 60px -24px rgba(0,0,0,.8);animation:mnuIn .25s var(--ease)}
+.mnu-panel{position:absolute;right:0;top:calc(100% + 10px);min-width:230px;max-height:calc(100dvh - 100px);overflow:auto;display:grid;padding:.6rem;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 30px 60px -24px rgba(0,0,0,.8);animation:mnuIn .25s var(--ease)}
 @keyframes mnuIn{from{opacity:0;transform:translateY(-6px)}}
 .mnu-h{padding:.7rem .8rem .3rem;font:600 .6875rem/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .mnu-panel a{display:flex;align-items:center;min-height:44px;padding:0 .8rem;border-radius:10px;font-weight:600}
 .mnu-panel a:hover,.mnu-panel a:focus-visible{background:var(--bg2)}
-@media(max-width:520px){.mnu{margin-right:.2rem}.mnu summary{padding:0 .9em}}
+@media(max-width:520px){.mnu{margin-right:.2rem;position:static}.mnu-panel{right:var(--g);top:calc(100% + 4px)}.mnu summary{padding:0 .9em}}
 @media(max-width:699px){.hdr-r>.btn{display:none}}   /* phones: the dock at the bottom has Book, the menu gets the room
 
 /* ===== home hero + first scroll (js/shopintro.js): the copy steps back, the product row slides through while pinned ===== */

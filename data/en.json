@@ -450,5 +450,8 @@
   "Ti regalo una gift card Darta Barber Studio da {value}. Codice: {code}. Mostralo in salone, Via Gobetti 184, Pescara. Vale 12 mesi.": "Here's a {value} Darta Barber Studio gift card for you. Code: {code}. Show it at the studio, Via Gobetti 184, Pescara. Valid for 12 months.",
   "Salva il codice o mandalo a chi vuoi: vale 12 mesi in salone. Totale {total}. Controlla l’email: Stripe invia la ricevuta del pagamento.": "Save the code or send it to anyone: it's valid for 12 months at the studio. Total {total}. Check your email: Stripe sends the payment receipt.",
   "Consegna e validità": "Delivery and validity",
-  "Nessuna spedizione: il codice compare appena paghi, su una pagina che puoi salvare. Vale 12 mesi dall'acquisto, in salone, Via Gobetti 184, Pescara.": "No shipping: the code appears as soon as you pay, on a page you can save. Valid for 12 months from purchase, at the studio, Via Gobetti 184, Pescara."
+  "Nessuna spedizione: il codice compare appena paghi, su una pagina che puoi salvare. Vale 12 mesi dall'acquisto, in salone, Via Gobetti 184, Pescara.": "No shipping: the code appears as soon as you pay, on a page you can save. Valid for 12 months from purchase, at the studio, Via Gobetti 184, Pescara.",
+  "Un taglio, la barba o un prodotto: sceglie chi la riceve.": "A cut, a beard trim or a product: whoever gets it chooses.",
+  "Scegli l'importo": "Choose the amount",
+  "Le tre gift card Darta, da 20, 50 e 100€": "The three Darta gift cards, €20, €50 and €100"
 }
