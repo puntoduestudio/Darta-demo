@@ -42,6 +42,9 @@ export function newOrderNo(bytes: Uint8Array): string {
   return `DA-${out}`;
 }
 
+/** The secret half of a gift card code. It reaches the customer only through darta-order, once the payment is in. */
+export const newGiftCode = (bytes: Uint8Array): string => [...bytes].slice(0, 4).map((b) => ORDER_ALPHABET[b % ORDER_ALPHABET.length]).join('');
+
 /** Who is asking, without keeping their address: a short hash of the first forwarded IP. */
 export async function visitorKey(req: Request): Promise<string> {
   const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
@@ -121,6 +124,7 @@ export async function handleCheckout(req: Request, deps: CheckoutDeps): Promise<
   if (!allowed) return send(429, { error: 'too_many_requests' });
 
   const orderNo = newOrderNo(deps.random(ORDER_NO_LENGTH));
+  const giftCodes = isPlan ? [] : (q as Quote).gifts.map(() => newGiftCode(deps.random(4)));
   const now = deps.nowSeconds();
   let sessionId: string | undefined;
   try {
@@ -131,7 +135,7 @@ export async function handleCheckout(req: Request, deps: CheckoutDeps): Promise<
     const create = (withImages: boolean) =>
       deps.stripe(secretKey!, 'POST', '/v1/checkout/sessions', isPlan
         ? planSessionParams(q as PlanQuote, { siteUrl, orderNo, now })
-        : sessionParams(q as Quote, { siteUrl, orderNo, now, couponId, withImages }));
+        : sessionParams(q as Quote, { siteUrl, orderNo, now, couponId, withImages, giftCodes }));
     let session;
     try { session = await create(true); } catch (err) {
       if (!(err instanceof StripeError) || err.status !== 400) throw err;

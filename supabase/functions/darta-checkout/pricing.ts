@@ -26,7 +26,7 @@ export interface QuoteItem { id: string; slug: string; name: string; unit: numbe
 export interface Quote {
   items: QuoteItem[]; mode: Mode; lang: Lang; coupon: string; couponLabel: string;
   subtotal: number; discount: number; shipping: number; total: number;
-  gifts: number[];     // one amount in cents per gift card bought: each one becomes a code (<order number>-1, -2, ...)
+  gifts: number[];     // one amount in cents per gift card bought: each one gets its own code
   physical: boolean;   // false when the cart holds only gift cards: nothing to pick up or ship
 }
 export type Result<T> = { ok: true; value: T; error?: undefined } | { ok: false; error: string; value?: undefined };

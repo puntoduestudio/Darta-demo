@@ -17,12 +17,12 @@ const set=(title,text,{no='',items=[],link=''}={})=>{
   const retry=$('#ordRetry');retry.href=link||D.path.shop+D.hash.cart;retry.hidden=!link;
 };
 
-/* Gift cards: one card per code (<order number>-1, -2, ...). The salon finds the order number in Stripe and in darta_orders. */
+/* Gift cards: one card per code (<order number>-<4 random characters>). The salon checks it in Stripe, see docs/PAYMENTS.md. */
 function gifts(o){
   const host=$('#ordGifts'),many=o.gifts||[];
   host.hidden=!many.length;
-  host.replaceChildren(...many.map((amount,i)=>{
-    const code=`${o.orderNo}-${i+1}`,value=eur(amount);
+  host.replaceChildren(...many.map(({amount,code})=>{
+    const value=eur(amount);
     const copy=el('button',{type:'button',class:'btn btn-g',text:tr('Copia il codice'),onclick:()=>navigator.clipboard.writeText(code).then(()=>D.toast(tr('Codice copiato')),()=>D.toast(code))});
     const msg=tr('Ti regalo una gift card Darta Barber Studio da {value}. Codice: {code}. Mostralo in salone, Via Gobetti 184, Pescara. Vale 12 mesi.',{value,code});
     return el('div',{class:'gift'},
@@ -38,7 +38,8 @@ function show(o){
     return true;
   }
   if(o.paid){
-    D.store.clear();   // the customer has paid: the cart is done
+    let seen='';try{seen=localStorage.getItem('darta-last-order')||'';localStorage.setItem('darta-last-order',o.orderNo)}catch(e){/* storage blocked */}
+    if(seen!==o.orderNo)D.store.clear();   // the customer has paid: the cart is done. Only the first time: a gift card page is saved and opened again
     const ship=o.mode==='ship',n=(o.gifts||[]).length,only=n>0&&n===o.items.reduce((s,i)=>s+i.q,0);
     gifts(o);
     set(tr('Grazie, ordine pagato.'),

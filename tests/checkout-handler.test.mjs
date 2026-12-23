@@ -70,6 +70,15 @@ test('a valid cart gets a hosted Stripe checkout url and an order number', async
   assert.equal(res.headers.get('cache-control'), 'no-store');
 });
 
+test('a gift card gets a random code that only Stripe sees: the browser never receives it before paying', async () => {
+  const d = deps();
+  const res = await handleCheckout(post(cart([{ id: 'gift', v: '50', q: 2 }])), d);
+  assert.equal(res.status, 200);
+  const { gifts } = d.calls.at(-1).params.metadata;
+  assert.match(gifts, /^5000:[A-HJKMNP-Z2-9]{4},5000:[A-HJKMNP-Z2-9]{4}$/);
+  assert.deepEqual(Object.keys(await res.json()).sort(), ['orderNo', 'url']);
+});
+
 test('prices sent by the browser are ignored', async () => {
   const d = deps();
   const sneaky = cart([{ id: 'wax', v: '', q: 1, price: 1, unit_amount: 1 }]);

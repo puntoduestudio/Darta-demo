@@ -46,8 +46,8 @@ export async function handleOrderLookup(req: Request, deps: OrderLookupDeps): Pr
     const paid = s.payment_status === 'paid' || s.payment_status === 'no_payment_required';
     return send(200, {
       paid,
-      // Gift cards: the amounts darta-checkout wrote on the session, one code each. Never before the money has arrived.
-      gifts: paid ? String(s.metadata?.gifts ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0) : [],
+      // Gift cards, as darta-checkout wrote them on the session ("5000:K7QX,..."). Never before the money has arrived.
+      gifts: paid ? [...String(s.metadata?.gifts ?? '').matchAll(/(?:^|,)(\d+):([A-Z2-9]{4})(?=,|$)/g)].map((m) => ({ amount: Number(m[1]), code: `${s.client_reference_id}-${m[2]}` })) : [],
       pending: s.status === 'complete' && s.payment_status === 'unpaid',
       orderNo: String(s.client_reference_id ?? ''),
       mode: s.metadata?.mode === 'ship' ? 'ship' : 'pickup',

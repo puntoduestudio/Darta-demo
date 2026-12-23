@@ -51,10 +51,13 @@ export interface SessionContext {
   now: number;
   couponId?: string;
   withImages?: boolean;
+  giftCodes?: string[];   // one random suffix per gift card, same order as q.gifts
 }
 
 export function sessionParams(q: Quote, ctx: SessionContext) {
   const ship = q.mode === 'ship';
+  // "5000:K7QX,10000:M3PA": amount in cents and suffix of each card (27 cards at most = 296 characters, Stripe allows 500)
+  const gifts = q.gifts.map((n, i) => `${n}:${ctx.giftCodes?.[i]}`).join(',') || undefined;
   const text = TEXT[q.lang];
   return {
     mode: 'payment',
@@ -96,8 +99,8 @@ export function sessionParams(q: Quote, ctx: SessionContext) {
         message: !q.physical ? text.gift : ship ? text.ship : text.pickup,
       },
     },
-    metadata: { order_no: ctx.orderNo, mode: q.mode, lang: q.lang, coupon: q.coupon || undefined, gifts: q.gifts.join(',') || undefined },
-    payment_intent_data: { description: `Darta Shop ${ctx.orderNo}`, metadata: { order_no: ctx.orderNo, gifts: q.gifts.join(',') || undefined } },
+    metadata: { order_no: ctx.orderNo, mode: q.mode, lang: q.lang, coupon: q.coupon || undefined, gifts },
+    payment_intent_data: { description: `Darta Shop ${ctx.orderNo}`, metadata: { order_no: ctx.orderNo, gifts } },
   };
 }
 

@@ -29,8 +29,8 @@ test('returns the order summary and no personal data', async () => {
 });
 
 test('gift card amounts come back only once the money has arrived', async () => {
-  const s = { ...SESSION, metadata: { ...SESSION.metadata, gifts: '2000,5000,x,-1' } };
-  assert.deepEqual((await (await handleOrderLookup(get('?s=cs_test_abcdef123'), deps(bySession(s)))).json()).gifts, [2000, 5000]);
+  const s = { ...SESSION, metadata: { ...SESSION.metadata, gifts: '2000:K7QX,5000:M3PA,x,-1:AAAA,100:ab' } };
+  assert.deepEqual((await (await handleOrderLookup(get('?s=cs_test_abcdef123'), deps(bySession(s)))).json()).gifts, [{ amount: 2000, code: 'DA-ABCDEFG-K7QX' }, { amount: 5000, code: 'DA-ABCDEFG-M3PA' }]);
   assert.deepEqual((await (await handleOrderLookup(get('?s=cs_test_abcdef123'), deps(bySession({ ...s, payment_status: 'unpaid' })))).json()).gifts, []);
 });
 

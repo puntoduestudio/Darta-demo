@@ -64,7 +64,7 @@ const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 export function renderEmail(o: Order): { subject: string; html: string; text: string } {
-  const how = o.mode === 'ship' ? 'Spedizione' : 'Ritiro in salone';
+  const how = o.mode === 'ship' ? 'Spedizione' : o.items.length && o.items.every((i) => /^gift card /i.test(i.name)) ? 'Gift card, niente da preparare' : 'Ritiro in salone';
   const a = o.shipping_address;
   const addrLines = a ? [a.name, a.line1, a.line2, `${a.postal_code} ${a.city} ${a.state}`.trim(), a.country].filter(Boolean) : [];
   const lines = [
