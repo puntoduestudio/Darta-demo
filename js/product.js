@@ -11,11 +11,13 @@ let p=null,qty=1,vid='';
 const clothes=()=>p.cat==='outfit';   // sizes: never preselected, the customer picks one
 const defVid=q=>q.variants&&!clothes()?(q.variants[1]||q.variants[0]).id:'';
 const unit=()=>S.unit(p,vid);
+const cardImg=v=>`/img/cut/${p.slug}-${v}.webp`;
 
 function syncBuy(){
   if(clothes()&&!p.variants.length){$('#ppMinus').disabled=$('#ppPlus').disabled=$('#ppAdd').disabled=true;return}   // every size sold out: the page already says it
   $('#ppPrice').textContent=p.recurring?tr('{price} /mese',{price:eur(unit())}):eur(unit());
   $('#ppQ').textContent=qty;
+  if(p.digital){const i=$('#ppFallback'),src=cardImg(vid);if(i.getAttribute('src')!==src)i.src=src}   // gift card: every amount has its own look
   $('#ppAddTxt').replaceChildren(tr('Aggiungi'),el('span',{class:'opt',text:' '+tr('al carrello')}),` · ${eur(unit()*qty)}`);
   $('#ppMinus').disabled=qty<=1;$('#ppPlus').disabled=qty>=S.max(p,vid);
 }
@@ -89,6 +91,7 @@ D.product={
     vid=defVid(p);
     const checked=$('input[name=pv]:checked');if(checked)vid=checked.value;
     bind();syncBuy();useFilm();views();
+    if(p.digital)p.variants.forEach(v=>{new Image().src=cardImg(v.id)});   // ready before the tap
   }
 };
 })();

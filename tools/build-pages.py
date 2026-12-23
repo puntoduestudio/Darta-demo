@@ -155,11 +155,12 @@ def thumb(p, w='a'):
     return f"/img/p/{p['slug']}-{w}.webp"   # the dark photographic poster: og:image and JSON-LD only
 
 
-def cut(p, small=False):
+def cut(p, small=False, v=None):
     """The product cut out on transparency (img/cut/<slug>.webp, 1000 px tall; -m 560 px): what the light pages show."""
     if p['cat'] == 'outfit':
         return f"/img/capi/{p['slug']}{'-m' if small else ''}.webp"
-    return f"/img/cut/{p['slug']}{'-m' if small else ''}.webp"
+    look = f"-{v['id']}" if p.get('digital') and v else ''    # gift card: one picture per amount, without an amount the three together
+    return f"/img/cut/{p['slug']}{look}{'-m' if small else ''}.webp"
 
 
 def mini(p):
@@ -582,7 +583,7 @@ def product_page(p):
     <div class="pp-grid">
       <div class="pdp-stage pp-stage" id="ppStage" style="--glow:{glow(p)}"{use_attr}>
         <span class="pdp-no">/{p["no"]} · {esc(CATLABEL.get(p["cat"], p["cat"]))}</span>
-        <img class="pdp-fallback pdp-cut" id="ppFallback" src="{cut(p)}" alt="{esc(p["name"])}" fetchpriority="high">
+        <img class="pdp-fallback pdp-cut" id="ppFallback" src="{cut(p, v=v)}" alt="{esc(p["name"])}" fetchpriority="high">
       </div>
       <div class="pp-info">
         {badge}
@@ -613,7 +614,7 @@ def product_page(p):
                 ['core.js', 'store.js', 'pay.js', 'cart.js', 'motion.js', 'product.js', 'main.js'],
                 {'it': f'/prodotti/{p["slug"]}', 'en': f'/en/products/{p["slug"]}'}, og=thumb(p), jsonld=ld,
                 trail=[('Shop', '/shop'), ('Hairstyling', '/shop/hairstyling'), (p['name'], None)],
-                head_extra=f'\n<link rel="preload" as="image" href="{cut(p)}" fetchpriority="high">')
+                head_extra=f'\n<link rel="preload" as="image" href="{cut(p, v=v)}" fetchpriority="high">')
 
 
 # ---------------------------------------------------------------- order confirmation (Stripe sends the customer back here)

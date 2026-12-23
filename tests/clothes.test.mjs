@@ -37,3 +37,11 @@ test('each page preselects no size, shows sold-out sizes as disabled, and its ph
     assert.ok(read('shop/outfit.html').includes(`href="/prodotti/${p.slug}"`), p.slug);
   }
 });
+
+test('gift card: every amount has its own pictures and its own look on the order page', () => {
+  const css = read('css/pages.css');
+  for (const v of catalog.products.find((p) => p.id === 'gift').variants) {
+    for (const s of ['', '-m']) assert.ok(existsSync(new URL(`img/cut/gift-card-${v.id}${s}.webp`, root)), v.id + s);
+    assert.ok(v.id === '50' || css.includes(`.gcard.g${v.price / 100}{`), 'look ' + v.id);   // 50 is the base look
+  }
+});

@@ -26,7 +26,7 @@ function gifts(o){
     const copy=el('button',{type:'button',class:'btn btn-g',text:tr('Copia il codice'),onclick:()=>navigator.clipboard.writeText(code).then(()=>D.toast(tr('Codice copiato')),()=>D.toast(code))});
     const msg=tr('Ti regalo una gift card Darta Barber Studio da {value}. Codice: {code}. Mostralo in salone, Via Gobetti 184, Pescara. Vale 12 mesi.',{value,code});
     return el('div',{class:'gift'},
-      el('div',{class:'gcard'},el('span',{class:'gcard-t',text:'Gift card'}),el('span',{class:'gcard-v num',text:value}),
+      el('div',{class:'gcard g'+amount/100},el('span',{class:'gcard-t',text:'Gift card'}),el('span',{class:'gcard-v num',text:value}),
         el('span',{class:'gcard-logo',role:'img','aria-label':'Darta Barber Studio'}),el('span',{class:'gcard-c num',text:code})),
       el('div',{class:'cta-row'},el('a',{class:'btn btn-p',href:`https://wa.me/?text=${encodeURIComponent(msg)}`,target:'_blank',rel:'noopener noreferrer',text:tr('Manda su WhatsApp')}),copy));
   }));

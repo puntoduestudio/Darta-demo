@@ -29,11 +29,11 @@ function fly(from,btn,url){
 }
 
 /* ---------- drawer ---------- */
-function thumb(p){return el('img',{src:D.url.thumb(p),alt:'',width:72,height:72})}
+function thumb(p,v){return el('img',{src:D.url.thumb(p,v),alt:'',width:72,height:72})}
 function lineEl(x){
   const {l,p,unit}=x,k=l.k,name=S.lineLabel(p,l.v);
   return el('li',{class:'line','data-k':k},
-    el('a',{class:'line-img',href:D.url.product(p),'aria-hidden':'true',tabindex:'-1'},thumb(p)),
+    el('a',{class:'line-img',href:D.url.product(p),'aria-hidden':'true',tabindex:'-1'},thumb(p,l.v)),
     el('div',{class:'line-main'},
       el('b',{},el('a',{href:D.url.product(p),text:name})),
       el('span',{text:p.recurring?tr('Abbonamento mensile'):p.size?p.tag+' · '+p.size:p.tag}),
